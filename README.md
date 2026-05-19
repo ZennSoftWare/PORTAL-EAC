@@ -1,4 +1,4 @@
-# 🌌 PORTAL EAC — SECTOR 0.1
+# 🌌 PORTAL EAC — SECTOR 1.0
 > **"Bridging Humanity with the Infinite Cosmos"**
 > Managed by: **Science Owner (Razeerh)**
 
