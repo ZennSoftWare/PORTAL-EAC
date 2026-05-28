@@ -29,7 +29,7 @@ Portal ini dirancang sebagai hub pusat bagi komunitas **Education Astronomy Crea
 │   └── calc.js         # Logic Komputasi Sains
 └── folder—pages/       # Sub-Sektor (Halaman Admin & Modul)
 
----
+--
 
 ## 🛰️ TECHNOLOGIES USED
 
