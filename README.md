@@ -20,6 +20,7 @@ Portal ini dirancang sebagai hub pusat bagi komunitas **Education Astronomy Crea
 ---
 
 ## 📂 PROJECT STRUCTURE
+
 ```bash
 ├── index.html          # Inti Galaksi (Portal Utama)
 ├── 404.html            # Emergency Warp Drive (Halaman Error)
@@ -29,7 +30,7 @@ Portal ini dirancang sebagai hub pusat bagi komunitas **Education Astronomy Crea
 │   └── calc.js         # Logic Komputasi Sains
 └── folder—pages/       # Sub-Sektor (Halaman Admin & Modul)
 
---
+----
 
 ## 🛰️ TECHNOLOGIES USED
 
