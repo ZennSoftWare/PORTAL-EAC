@@ -42,7 +42,7 @@ Sistem dibangun dengan pendekatan **Vanilla Web Architecture**.
 - JSON
 - XML
 
---
+---
 
 ⚠️ EMERGENCY PROTOCOL: 404 ERROR
 ​Jika member tersesat di sektor yang salah, sistem akan otomatis menjalankan:
