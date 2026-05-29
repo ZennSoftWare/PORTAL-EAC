@@ -55,14 +55,14 @@ Sistem dibangun dengan pendekatan **Vanilla Web Architecture**.
 ​👨‍💻 THE CREATOR
 ​Proyek ini dikembangkan oleh Razeerh (juga dikenal sebagai Ramadhan), seorang Beginner Programmer yang berdedikasi mengembangkan ekosistem sains melalui perangkat mobile.
 
---
+---
 
 ​"Satu file, sejuta bintang."
 ​<p align="center">
 <img src="https://www.google.com/search?q=https://img.shields.io/badge/CREATED_WITH-AI_ASSISTANCE-blue%3Fstyle%3Dflat-square" />
 <img src="https://www.google.com/search?q=https://img.shields.io/badge/COMMUNITY-EAC-purple%3Fstyle%3Dflat-square" />
 
---
+---
 
 <b>© 2026 Education Astronomy Creator. All Systems Controlled.</b>
 </p>
