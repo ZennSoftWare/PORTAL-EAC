@@ -1,44 +1,407 @@
-/* ============================================
-   PORTAL EAC — script.js FINAL
-   ============================================ */
+/* ============================================================
+   PORTAL EAC — script.js (rombakan: intro + halaman utama)
+   - Intro video + SKIP + transisi smooth
+   - Dark neumorphism / liquid glass background video
+   - Ultra-smooth motion: assembly + bidirectional scroll reveal
+   - Backsound otomatis + sistem caching
+   Fungsi lama (search, FAB, modal, goto, pengaturan) dipertahankan.
+   ============================================================ */
 
-// ── Audio elements ───────────────────────────
-const sfxAudio     = document.getElementById('audio-sfx');
-const ambientAudio = document.getElementById('audio-ambient');
+'use strict';
 
-// ── Fungsi putar SFX klik (cek toggle aktif) ─
+/* ── Konstanta & utilitas ──────────────────────────────────── */
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mediaPath = (...parts) => parts.join('/');          // path media dirangkai saat runtime
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+const els = {};                                            // in-memory DOM cache
+const animState = new WeakMap();
+
+/* ── Audio elements ────────────────────────────────────────── */
+let sfxAudio = null;
+let ambientAudio = null;
+
+/* ============================================================
+   INISIALISASI UTAMA
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', init);
+
+function init() {
+    cacheElements();
+    wireMedia();
+    wireIntro();
+    wireNotifications();
+    wireGlobalEffects();
+    wireCaching();
+    loadNasaData();
+    startClocks();
+    attachSfxListeners();
+}
+
+function cacheElements() {
+    const ids = [
+        'introScreen', 'introVideo', 'skipIntro', 'themeVideo',
+        'portal-content', 'routeOverlay', 'routeText', 'notifStack',
+        'audio-sfx', 'audio-ambient', 'eac-time', 'ping-val',
+        'nasa-data', 'portalSearch', 'fabWrapper', 'toggle-sfx',
+        'toggle-music', 'battery-val'
+    ];
+    ids.forEach(id => { els[id] = document.getElementById(id); });
+
+    sfxAudio = els['audio-sfx'];
+    ambientAudio = els['audio-ambient'];
+}
+
+/* ============================================================
+   MEDIA — path dirangkai di JS, tanpa kontrol / tanpa nama file
+   ============================================================ */
+function wireMedia() {
+    const intro = els.introVideo;
+    const theme = els.themeVideo;
+    const ambient = ambientAudio;
+
+    if (intro) {
+        intro.src = mediaPath('assets', 'intro', 'intro.mp4');
+        intro.muted = true;
+        intro.disablePictureInPicture = true;
+        intro.load();
+    }
+
+    if (theme) {
+        theme.src = mediaPath('assets', 'tema', 'tema.mp4');
+        theme.muted = true;
+        theme.loop = true;
+        theme.disablePictureInPicture = true;
+        theme.load();
+        playTheme();
+    }
+
+    if (ambient) {
+        ambient.src = mediaPath('assets', 'interstellar.mp3');
+        ambient.loop = true;
+        ambient.preload = 'auto';
+        ambient.volume = 0.38;
+        ambient.addEventListener('error', () => {
+            // Fallback bila file lokal gagal dimuat
+            ambient.src = 'https://image2url.com/r2/default/files/1775920457054-bdd61149-463b-4acc-8a8f-7e17bb5d10fa.interstellar theme';
+            ambient.load();
+        }, { once: true });
+    }
+
+    // Media tidak bisa diklik, di-drag, atau dibuka via context menu
+    document.addEventListener('contextmenu', e => {
+        if (e.target.closest && e.target.closest('.intro-video, .theme-video')) e.preventDefault();
+    });
+    [intro, theme].forEach(v => {
+        if (!v) return;
+        v.addEventListener('dragstart', e => e.preventDefault());
+        v.addEventListener('pointerdown', e => e.preventDefault());
+    });
+}
+
+function playTheme() {
+    const v = els.themeVideo;
+    if (!v) return;
+    const p = v.play();
+    if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+            v.muted = true;
+            v.play().catch(() => {});
+        });
+    }
+}
+
+/* ============================================================
+   INTRO — SKIP, selesai alami, transisi ke portal
+   ============================================================ */
+let introFinished = false;
+let introFallbackTimer = null;
+let introMaxTimer = null;
+
+function wireIntro() {
+    const screen = els.introScreen;
+    const video = els.introVideo;
+    const skip = els.skipIntro;
+    if (!screen) { revealPortal(); return; }
+
+    const revealSkip = () => screen.classList.add('intro-ready');
+
+    if (video) {
+        video.addEventListener('loadeddata', () => {
+            revealSkip();
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        }, { once: true });
+
+        video.addEventListener('ended', () => finishIntro(), { once: true });
+
+        video.addEventListener('error', () => {
+            revealSkip();
+            clearTimeout(introFallbackTimer);
+            introFallbackTimer = setTimeout(() => finishIntro(), 1400);
+        }, { once: true });
+    }
+
+    // Tampilkan SKIP paling lambat 2,5 detik walau video masih buffering
+    introFallbackTimer = setTimeout(revealSkip, 2500);
+
+    // Pengaman: intro tidak boleh menggantung walau video bermasalah
+    introMaxTimer = window.setTimeout(() => finishIntro(), 52000);
+
+    if (skip) skip.addEventListener('click', finishIntro, { once: true });
+}
+
+function finishIntro() {
+    if (introFinished) return;
+    introFinished = true;
+    clearTimeout(introFallbackTimer);
+    clearTimeout(introMaxTimer);
+
+    const screen = els.introScreen;
+    const video = els.introVideo;
+
+    if (screen) {
+        screen.classList.add('is-leaving');
+        window.setTimeout(() => {
+            screen.classList.add('is-gone');
+            if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
+        }, 1150);
+    }
+
+    revealPortal();
+}
+
+function revealPortal() {
+    const portal = els['portal-content'];
+    if (!portal) return;
+
+    portal.style.display = 'block';
+    document.body.classList.add('portal-ready');
+
+    playTheme();
+    startAmbient();
+    attachSfxListeners();
+
+    runAssembly().then(initScrollReveal);
+    showNotifications();
+}
+
+/* ============================================================
+   BACKSOUND — aktif otomatis setelah intro
+   ============================================================ */
+function startAmbient() {
+    const audio = ambientAudio;
+    if (!audio) return;
+    audio.volume = 0.38;
+
+    const attempt = () => {
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+            p.then(() => { document.body.classList.add('audio-on'); })
+             .catch(() => waitForGesture());
+        }
+    };
+
+    const waitForGesture = () => {
+        const resume = () => {
+            audio.play().then(() => document.body.classList.add('audio-on')).catch(() => {});
+            document.removeEventListener('pointerdown', resume);
+            document.removeEventListener('keydown', resume);
+        };
+        document.addEventListener('pointerdown', resume, { once: true });
+        document.addEventListener('keydown', resume, { once: true });
+    };
+
+    attempt();
+}
+
+/* ============================================================
+   NOTIFIKASI — 3 notif di kiri atas, tiap punya tombol ×
+   ============================================================ */
+function showNotifications() {
+    const items = document.querySelectorAll('[data-notif]');
+    items.forEach((el, i) => {
+        window.setTimeout(() => el.classList.add('show'), 260 + i * 130);
+    });
+}
+
+function wireNotifications() {
+    const stack = els.notifStack;
+    if (!stack) return;
+    stack.addEventListener('click', e => {
+        const btn = e.target.closest('.notif-close');
+        if (!btn) return;
+        playSfx();
+        const notif = btn.closest('[data-notif]');
+        if (!notif) return;
+        notif.classList.remove('show');
+        notif.classList.add('closing');           // bergeser masuk ke pojok kiri
+        window.setTimeout(() => { notif.style.display = 'none'; }, 620);
+    });
+}
+
+/* ============================================================
+   ANIMASI 1 — INITIAL ASSEMBLY (WAAPI, staggered)
+   ============================================================ */
+function runAssembly() {
+    if (REDUCED_MOTION || document.body.classList.contains('power-save')) {
+        return Promise.resolve();
+    }
+
+    const nodes = Array.prototype.slice.call(document.querySelectorAll('[data-assemble]'));
+    if (!nodes.length) return Promise.resolve();
+
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    document.body.classList.add('animating');
+
+    const animations = nodes.map((el, i) => {
+        const rect = el.getBoundingClientRect();
+        const dx = cx - (rect.left + rect.width / 2);
+        const dy = cy - (rect.top + rect.height / 2);
+        const springy = el.classList.contains('card') || el.classList.contains('title-portal') ||
+                        el.classList.contains('status-capsule');
+
+        const frames = springy ? [
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(.55)`, opacity: 0, offset: 0, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+            { transform: 'translate3d(0, 0, 0) scale(1.025)', opacity: 1, offset: .78, easing: 'cubic-bezier(.34, 1.56, .64, 1)' },
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1, offset: 1 }
+        ] : [
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(.72)`, opacity: 0 },
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+        ];
+
+        return el.animate(frames, {
+            duration: springy ? 1220 : 1040,
+            delay: 110 + i * 105,
+            easing: 'cubic-bezier(.16, 1, .3, 1)',
+            fill: 'both'
+        });
+    });
+
+    const settled = Promise.all(animations.map(a => a.finished.catch(() => {})));
+    const safety = new Promise(resolve => window.setTimeout(resolve, 2400));
+
+    return Promise.race([settled, safety]).then(() => {
+        animations.forEach(a => a.cancel());
+        document.body.classList.remove('animating');
+    });
+}
+
+/* ============================================================
+   ANIMASI 2 — BIDIRECTIONAL SCROLL REVEAL
+   IntersectionObserver + arah scroll + rAF + CSS transition
+   ============================================================ */
+function initScrollReveal() {
+    document.body.classList.add('reveal-ready');
+    if (REDUCED_MOTION) return;
+
+    const targets = Array.prototype.slice.call(
+        document.querySelectorAll('[data-reveal], [data-reveal-item]')
+    );
+    if (!targets.length || !('IntersectionObserver' in window)) return;
+
+    // Stagger konsisten di dalam setiap group
+    targets.forEach(el => {
+        const group = el.closest('[data-reveal-group]');
+        if (!group) return;
+        const siblings = Array.prototype.slice.call(group.querySelectorAll(':scope > [data-reveal-item]'));
+        const idx = siblings.indexOf(el);
+        if (idx > -1) el.style.transitionDelay = (idx % 6) * 70 + 'ms';
+    });
+
+    let lastY = window.scrollY;
+    let direction = 1;                 // 1 = ke bawah, -1 = ke atas
+    let ticking = false;
+
+    const clearClasses = el => {
+        el.classList.remove('rv-in', 'rv-hidden-down', 'rv-hidden-up', 'rv-exit-up', 'rv-exit-down');
+    };
+
+    // Hitung ulang status tiap elemen dari posisi aktual sehingga animasi
+    // benar-benar bidirectional dan bisa diulang mengikuti arah scroll.
+    const flush = () => {
+        ticking = false;
+        const dir = direction;
+        const limit = window.innerHeight * 0.94;
+
+        targets.forEach(el => {
+            if (el.style.display === 'none') return;
+            const rect = el.getBoundingClientRect();
+            const visible = rect.bottom > 0 && rect.top < limit;
+            clearClasses(el);
+
+            if (visible) {
+                el.classList.add('rv-in');
+            } else if (dir >= 0) {
+                el.classList.add(rect.top < 0 ? 'rv-exit-up' : 'rv-hidden-down');
+            } else {
+                el.classList.add(rect.top < 0 ? 'rv-hidden-up' : 'rv-exit-down');
+            }
+        });
+    };
+
+    const schedule = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(flush);
+    };
+
+    // IntersectionObserver dipakai sebagai pemicu saat elemen masuk/keluar
+    // viewport; flush tetap menghitung ulang agar tidak ada state yang macet.
+    const io = new IntersectionObserver(() => schedule(), {
+        rootMargin: '0px 0px -6% 0px',
+        threshold: 0.08
+    });
+
+    targets.forEach(el => io.observe(el));
+
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        const delta = y - lastY;
+        if (Math.abs(delta) > 3) direction = delta > 0 ? 1 : -1;
+        lastY = y;
+        schedule();
+    }, { passive: true });
+}
+
+/* ============================================================
+   EFEK GLOBAL — visibility, power save, bfcache
+   ============================================================ */
+function wireGlobalEffects() {
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        playTheme();
+        if (ambientAudio && document.body.classList.contains('audio-on')) {
+            ambientAudio.play().catch(() => {});
+        }
+    });
+
+    window.addEventListener('pagehide', () => {
+        if (sfxAudio) sfxAudio.pause();
+    });
+}
+
+/* ============================================================
+   FUNGSI LAMA — dipertahankan
+   ============================================================ */
+
+// SFX klik
 function playSfx() {
-    const sfxToggle = document.getElementById('toggle-sfx');
-    if (sfxToggle && sfxToggle.checked && sfxAudio) {
+    const toggle = els['toggle-sfx'];
+    if (toggle && toggle.checked && sfxAudio) {
         sfxAudio.currentTime = 0;
         sfxAudio.play().catch(() => {});
     }
 }
 
-// ── Global SFX: bunyi di semua elemen clickable
-// Dipasang setelah DOM siap agar menangkap semua elemen
-document.addEventListener('DOMContentLoaded', () => {
-    attachSfxListeners();
-});
-
-// Fungsi attach — dipanggil ulang setelah portal tampil
 function attachSfxListeners() {
-    // Selector semua elemen yang bisa diklik di portal
-    const clickableSelectors = [
-        '.card',          // card menu utama
-        '.fab-item',      // item menu FAB
-        '.fab-main',      // tombol + FAB
-        '.fab-icon',      // ikon di FAB
-        '.fab-label',     // label di FAB
-        '.modal-close',   // tombol tutup modal
-        '.btn-paham',     // tombol SAYA PAHAM
-        '.toggle-switch', // semua toggle
-        '.modal-close',   // close button
+    const selectors = [
+        '.card', '.fab-item', '.fab-main', '.fab-icon', '.fab-label',
+        '.modal-close', '.btn-paham', '.toggle-switch', '.notif-close'
     ];
-
-    clickableSelectors.forEach(selector => {
+    selectors.forEach(selector => {
         document.querySelectorAll(selector).forEach(el => {
-            // Hindari double-attach
             if (el.dataset.sfxAttached) return;
             el.dataset.sfxAttached = 'true';
             el.addEventListener('click', playSfx, { passive: true });
@@ -46,255 +409,109 @@ function attachSfxListeners() {
     });
 }
 
-// ── FAB Toggle ───────────────────────────────
 function toggleFab() {
-    document.getElementById('fabWrapper').classList.toggle('active');
+    if (els.fabWrapper) els.fabWrapper.classList.toggle('active');
 }
 
-// ── Search Menu ──────────────────────────────
 function searchMenu() {
-    const input = document.getElementById('portalSearch').value.toLowerCase();
+    const input = (els.portalSearch ? els.portalSearch.value : '').toLowerCase();
     const cards = document.getElementsByClassName('card');
     for (let i = 0; i < cards.length; i++) {
-        const title = cards[i].querySelector('h3').innerText.toLowerCase();
+        const h = cards[i].querySelector('h3');
+        const title = h ? h.innerText.toLowerCase() : '';
         cards[i].style.display = title.includes(input) ? '' : 'none';
     }
 }
 
-// ── Jam EAC ──────────────────────────────────
-setInterval(() => {
-    const el = document.getElementById('eac-time');
-    if (el) el.innerText = new Date().toLocaleTimeString('en-GB') + ' // EAC-TIME';
-}, 1000);
+function startClocks() {
+    setInterval(() => {
+        if (document.hidden) return;
+        const el = els['eac-time'];
+        if (el) el.innerText = new Date().toLocaleTimeString('en-GB') + ' // EAC-TIME';
+    }, 1000);
 
-// ── Bfcache reload ───────────────────────────
-window.onpageshow = function(event) {
+    setInterval(() => {
+        if (document.hidden) return;
+        const p = Math.floor(Math.random() * 100) + 10;
+        const el = els['ping-val'];
+        if (el) {
+            el.innerText = p;
+            el.style.color = p < 50 ? '#38e3ad' : '#f0b866';
+        }
+    }, 3000);
+}
+
+window.onpageshow = function (event) {
     if (event.persisted) window.location.reload();
 };
 
-// ── NASA APOD ────────────────────────────────
-fetch('https://api.nasa.gov/planetary/apod?api_key=JMcJ1UGIgdFUs4qDWRaPEONheF5zazhnIdMhs4eH')
-    .then(res => res.json())
-    .then(data => {
-        document.getElementById('nasa-data').innerHTML =
-            `<img src="${data.url}">
-             <div class="nasa-info">
-               <h4>NASA DAILY:</h4>
-               <p>${data.title}</p>
-             </div>`;
-    })
-    .catch(() => {
-        document.getElementById('nasa-data').innerHTML =
-            '<div style="padding:20px;color:#555;font-size:12px;text-align:center;">Gagal memuat data NASA</div>';
-    });
+/* ── NASA APOD (di-cache 1 jam di localStorage) ───────────── */
+const NASA_CACHE_KEY = 'eac-apod-cache-v1';
 
-// ── Ping Simulator ───────────────────────────
-setInterval(() => {
-    const p  = Math.floor(Math.random() * 100) + 10;
-    const el = document.getElementById('ping-val');
-    if (el) {
-        el.innerText   = p;
-        el.style.color = p < 50 ? '#00ffaa' : '#f59e0b';
-    }
-}, 3000);
+function renderNasa(data) {
+    const host = els['nasa-data'];
+    if (!host) return;
+    host.innerHTML = '';
 
-// ── Reveal Cards on Scroll ───────────────────
-function revealCards() {
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        const top = card.getBoundingClientRect().top;
-        if (top < window.innerHeight - 50 && top > 0) {
-            card.classList.add('reveal');
-            card.classList.remove('exit');
-        } else {
-            card.classList.remove('reveal');
-            card.classList.add('exit');
-        }
-    });
-}
-window.addEventListener('scroll', revealCards);
+    const img = document.createElement('img');
+    img.src = data.url;
+    img.alt = data.title || 'NASA Astronomy Picture of the Day';
 
-// ── Tampilkan 2 Notifikasi Bertumpuk ─────────
-function showNotifications() {
-    const notif1 = document.getElementById('sys-notif');
-    const notif2 = document.getElementById('sys-notif-2');
-    if (notif1) {
-        setTimeout(() => {
-            notif1.classList.add('show');
-            setTimeout(() => notif1.classList.remove('show'), 3500);
-        }, 500);
-    }
-    if (notif2) {
-        setTimeout(() => {
-            notif2.classList.add('show');
-            setTimeout(() => notif2.classList.remove('show'), 3500);
-        }, 1200);
-    }
+    const info = document.createElement('div');
+    info.className = 'nasa-info';
+
+    const label = document.createElement('h4');
+    label.textContent = 'NASA DAILY:';
+
+    const title = document.createElement('p');
+    title.textContent = data.title || '';
+
+    info.appendChild(label);
+    info.appendChild(title);
+    host.appendChild(img);
+    host.appendChild(info);
 }
 
-// ── LOADING SCREEN — Clean Transition ────────
-window.addEventListener('load', () => {
-    const loader   = document.getElementById('loading-screen');
-    const bar      = document.getElementById('loader-bar');
-    const loaderBg = document.querySelector('.premium-loader');
-    const pct      = document.getElementById('load-percent');
-    const status   = document.getElementById('load-status');
-    const granted  = document.getElementById('load-granted');
-    const welcome  = document.getElementById('welcome-sequence');
-
-    // Reset state awal bersih
-    bar.style.width      = '0%';
-    bar.style.opacity    = '1';
-    bar.style.display    = '';
-    pct.style.opacity    = '1';
-    pct.style.display    = '';
-    status.style.opacity = '1';
-    status.style.display = '';
-    granted.classList.remove('show');
-    granted.style.cssText = '';
-    welcome.classList.remove('show');
-    welcome.style.cssText = '';
-
-    let prog = 0;
-    let done = false;
-
-    const interval = setInterval(() => {
-        if (done) return;
-
-        prog += Math.random() * 4 + 2;
-        if (prog >= 100) prog = 100;
-
-        bar.style.width = prog + '%';
-        pct.innerText   = Math.floor(prog) + '%';
-
-        if (prog >= 75) {
-            bar.classList.add('done');
-            pct.classList.add('done');
+function loadNasaData() {
+    try {
+        const cached = JSON.parse(localStorage.getItem(NASA_CACHE_KEY));
+        if (cached && cached.t && Date.now() - cached.t < 3600000) {
+            renderNasa(cached.d);
+            return;
         }
+    } catch (err) { /* abaikan cache rusak */ }
 
-        if (prog >= 100 && !done) {
-            done = true;
-            clearInterval(interval);
+    fetch('https://api.nasa.gov/planetary/apod?api_key=JMcJ1UGIgdFUs4qDWRaPEONheF5zazhnIdMhs4eH')
+        .then(res => res.json())
+        .then(data => {
+            renderNasa(data);
+            try { localStorage.setItem(NASA_CACHE_KEY, JSON.stringify({ t: Date.now(), d: data })); }
+            catch (err) { /* storage penuh */ }
+        })
+        .catch(() => {
+            const host = els['nasa-data'];
+            if (host) host.innerHTML = '<div style="padding:20px;color:#7b849c;font-size:12px;text-align:center;">Gagal memuat data NASA</div>';
+        });
+}
 
-            // ── HOLD 700ms: bar penuh hijau + glow ──
-            bar.classList.add('hold');
-
-            setTimeout(() => {
-
-                // ── CLEANUP TOTAL: fade out semua elemen loader ──
-                pct.style.transition    = 'opacity 0.35s ease';
-                status.style.transition = 'opacity 0.35s ease';
-                if (loaderBg) loaderBg.style.transition = 'opacity 0.35s ease';
-
-                pct.style.opacity    = '0';
-                status.style.opacity = '0';
-                if (loaderBg) loaderBg.style.opacity = '0';
-
-                setTimeout(() => {
-                    pct.style.display    = 'none';
-                    status.style.display = 'none';
-                    bar.style.display    = 'none';
-                    if (loaderBg) loaderBg.style.display = 'none';
-
-                    // ── FASE 2: ACCESS GRANTED ──
-                    granted.classList.add('show');
-
-                    setTimeout(() => {
-                        // Fade out smooth
-                        granted.style.transition = 'opacity 0.8s ease';
-                        granted.style.opacity    = '0';
-
-                        // ── FASE 3: WELCOME ANGKASA ──
-                        setTimeout(() => {
-                            granted.style.display = 'none';
-                            welcome.classList.add('show');
-
-                            // ── TAHAN 2 detik lalu masuk portal ──
-                            setTimeout(() => {
-                                loader.style.transition = 'opacity 0.7s ease';
-                                loader.style.opacity    = '0';
-                                setTimeout(() => {
-                                    loader.style.display = 'none';
-                                    document.getElementById('portal-content').style.display = 'block';
-                                    revealCards();
-                                    showNotifications();
-                                    // Pasang SFX ke semua elemen portal setelah tampil
-                                    attachSfxListeners();
-                                }, 700);
-                            }, 2000);
-
-                        }, 850);
-
-                    }, 1500);
-
-                }, 380);
-
-            }, 700);
-        }
-    }, 55);
-});
-
-// ── Goto — navigasi bersih tanpa welcome ─────
+/* ── Navigasi dengan transisi ringan ──────────────────────── */
 function goto(url, target) {
     playSfx();
+    const overlay = els.routeOverlay;
+    if (!overlay) { window.location.href = url; return; }
 
-    const loader   = document.getElementById('loading-screen');
-    const status   = document.getElementById('load-status');
-    const bar      = document.getElementById('loader-bar');
-    const loaderBg = document.querySelector('.premium-loader');
-    const pct      = document.getElementById('load-percent');
-    const granted  = document.getElementById('load-granted');
-    const welcome  = document.getElementById('welcome-sequence');
-
-    if (granted) { granted.classList.remove('show'); granted.style.display = 'none'; granted.style.opacity = '0'; }
-    if (welcome) { welcome.classList.remove('show'); welcome.style.opacity = '0'; }
-
-    bar.style.display    = '';
-    bar.style.opacity    = '1';
-    if (loaderBg) { loaderBg.style.display = ''; loaderBg.style.opacity = '1'; }
-    pct.style.display    = '';
-    pct.style.opacity    = '1';
-    status.style.display = '';
-    status.style.opacity = '1';
-
-    bar.style.width = '0%';
-    bar.classList.remove('done', 'hold');
-    pct.classList.remove('done');
-    pct.innerText = '0%';
-
-    loader.style.display    = 'flex';
-    loader.style.opacity    = '1';
-    loader.style.transition = 'none';
-    status.innerText        = 'CONNECTING TO ' + target.toUpperCase();
-    status.style.color      = '#555';
-
-    let prog = 0;
-    const iv = setInterval(() => {
-        prog += Math.random() * 6 + 2;
-        if (prog >= 90) { prog = 90; clearInterval(iv); }
-        bar.style.width = prog + '%';
-        pct.innerText   = Math.floor(prog) + '%';
-    }, 80);
-
-    setTimeout(() => {
-        clearInterval(iv);
-        bar.style.width  = '100%';
-        pct.innerText    = '100%';
-        bar.classList.add('done');
-        pct.classList.add('done');
-        status.innerText   = 'ACCESS GRANTED TO ' + target.toUpperCase();
-        status.style.color = '#00ffaa';
-        setTimeout(() => { window.location.href = url; }, 1000);
-    }, 2400);
+    const text = els.routeText;
+    if (text) text.textContent = 'CONNECTING TO ' + String(target || '').toUpperCase();
+    overlay.classList.add('open');
+    window.setTimeout(() => { window.location.href = url; }, 560);
 }
 
-// ── MODAL ────────────────────────────────────
+/* ── Modal ─────────────────────────────────────────────────── */
 function openModal(id) {
     playSfx();
-    document.getElementById('fabWrapper').classList.remove('active');
+    if (els.fabWrapper) els.fabWrapper.classList.remove('active');
     const modal = document.getElementById(id);
-    if (!modal) return;
-    modal.classList.add('open');
+    if (modal) modal.classList.add('open');
 }
 
 function closeModal(id) {
@@ -307,87 +524,86 @@ function closeModalOverlay(id, event) {
     if (event && event.target === document.getElementById(id)) closeModal(id);
 }
 
-// ── Musik Ambient ─────────────────────────────
+/* ── Pengaturan ────────────────────────────────────────────── */
 function toggleMusic(el) {
     if (!ambientAudio) return;
     if (el.checked) {
-        ambientAudio.loop   = true;
-        ambientAudio.volume = 0.4;
-        const p = ambientAudio.play();
-        if (p !== undefined) {
-            p.catch(() => {
-                const resume = () => {
-                    ambientAudio.play().catch(() => {});
-                    document.removeEventListener('touchstart', resume);
-                    document.removeEventListener('click', resume);
-                };
-                document.addEventListener('touchstart', resume, { once: true });
-                document.addEventListener('click', resume, { once: true });
-            });
-        }
+        startAmbient();
     } else {
         ambientAudio.pause();
-        ambientAudio.currentTime = 0;
+        document.body.classList.remove('audio-on');
+        const notif = document.getElementById('sys-notif-3');
+        if (notif) {
+            notif.classList.remove('show');
+            notif.classList.add('closing');
+            window.setTimeout(() => { notif.style.display = 'none'; }, 620);
+        }
     }
 }
 
-// ── Fullscreen ────────────────────────────────
 function toggleFullscreen(el) {
     if (el.checked) {
         if (document.documentElement.requestFullscreen)
             document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
     }
 }
 
-// ── Light Mode ────────────────────────────────
 function toggleLightMode(el) {
     document.body.classList.toggle('light-mode', el.checked);
 }
 
-// ── Hemat Daya ────────────────────────────────
 function togglePowerSave(el) {
     document.body.classList.toggle('power-save', el.checked);
+    if (el.checked) {
+        const theme = els.themeVideo;
+        if (theme) theme.pause();
+    } else {
+        playTheme();
+    }
 }
 
-// ── Ukuran Teks — real-time scale ────────────
 function adjustFontSize(val) {
-    const scale  = val / 100;
-    const portal = document.getElementById('portal-content');
+    const scale = val / 100;
+    const portal = els['portal-content'];
     if (portal) {
-        const title = portal.querySelector('.title-portal');
-        if (title) title.style.fontSize = (32 * scale) + 'px';
-
-        portal.querySelectorAll('.card h3').forEach(h => {
-            h.style.fontSize = (18 * scale) + 'px';
-        });
-        portal.querySelectorAll('.card p').forEach(p => {
-            p.style.fontSize = (13 * scale) + 'px';
-        });
-
-        const time = portal.querySelector('.time-display');
-        if (time) time.style.fontSize = (12 * scale) + 'px';
-
-        const greet = portal.querySelector('.welcome-greet');
-        if (greet) greet.style.fontSize = (14 * scale) + 'px';
+        const set = (selector, base) => {
+            portal.querySelectorAll(selector).forEach(node => {
+                node.style.fontSize = (base * scale) + 'px';
+            });
+        };
+        set('.title-portal', 32);
+        set('.card h3', 18);
+        set('.card p', 13);
+        set('.time-display', 12);
+        set('.welcome-greet', 14);
     }
     const label = document.getElementById('font-size-label');
     if (label) label.innerText = Math.round(val) + '%';
 }
 
-// ── Status Baterai ────────────────────────────
 if (navigator.getBattery) {
     navigator.getBattery().then(bat => {
-        const updateBat = () => {
-            const el = document.getElementById('battery-val');
-            if (el) {
-                const p = Math.floor(bat.level * 100);
-                el.innerText   = p + '%';
-                el.style.color = p < 20 ? '#ef4444' : p < 50 ? '#f59e0b' : '#00ffaa';
-            }
+        const update = () => {
+            const el = els['battery-val'];
+            if (!el) return;
+            const p = Math.floor(bat.level * 100);
+            el.innerText = p + '%';
+            el.style.color = p < 20 ? '#ff6b6b' : p < 50 ? '#f0b866' : '#38e3ad';
         };
-        updateBat();
-        bat.addEventListener('levelchange', updateBat);
+        update();
+        bat.addEventListener('levelchange', update);
     }).catch(() => {});
+}
+
+/* ============================================================
+   CACHING — service worker + cache API hints
+   ============================================================ */
+function wireCaching() {
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+    }
 }

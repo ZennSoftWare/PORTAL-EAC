@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#080910">
     <meta name="google-site-verification" content="rWKlgv6IV-AngIYqjxa7bGNA4gVki79enDYFKdBBI7M" />
     <title>PORTAL EAC</title>
     <link rel="stylesheet" href="style.css">
@@ -22,18 +23,24 @@
     <meta name="twitter:image" content="assets/favicon-eac.jpg">
     <!-- ===================== AKHIR PENAMBAHAN ===================== -->
 
-    <!-- ===================== PERBAIKAN TAMPILAN NASA CARD & NOTIFIKASI ===================== -->
+    <!-- ===================== PERFORMANCE HINTS ===================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="video" href="assets/intro/intro.mp4" type="video/mp4" fetchpriority="high">
+    <link rel="preload" as="audio" href="assets/interstellar.mp3" type="audio/mpeg">
+    <!-- ===================== AKHIR PERFORMANCE HINTS ===================== -->
+
+    <!-- ===================== PERBAIKAN TAMPILAN NASA CARD ===================== -->
     <style>
-        /* 1. PERBAIKAN NASA CARD (Latar Hitam & Teks Putih Rapi) */
         .nasa-card {
             width: calc(100% - 40px);
             max-width: 500px;
             margin: 20px auto;
             border-radius: 16px;
-            background-color: #16161a; /* Warna sedikit hitam (dark grey pekat) */
+            background-color: #16161a;
             overflow: hidden;
             display: block;
-            border: 1px solid rgba(255, 255, 255, 0.05); /* Garis batas tipis elegan */
+            border: 1px solid rgba(255, 255, 255, 0.05);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
         }
 
@@ -54,14 +61,12 @@
             display: block;
         }
 
-        /* Memaksa SEMUA teks di dalam kotak NASA menjadi putih dan rata kiri */
         #nasa-data * {
             color: #ffffff !important;
             text-align: left !important;
             background: transparent !important;
         }
 
-        /* Label "NASA DAILY:" */
         #nasa-data p {
             position: static !important;
             margin: 0 !important;
@@ -70,10 +75,9 @@
             font-weight: 800 !important;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            opacity: 0.6; /* Dibuat sedikit transparan agar beda dengan judul */
+            opacity: 0.6;
         }
 
-        /* Judul Keterangan (The Moon, Venus, dll) */
         #nasa-data h2, #nasa-data h3, #nasa-data .title, #nasa-data strong {
             position: static !important;
             margin: 0 !important;
@@ -82,22 +86,9 @@
             font-weight: 500 !important;
             line-height: 1.4 !important;
             display: block !important;
-            opacity: 1 !important; /* Terang dan jelas */
+            opacity: 1 !important;
         }
 
-        /* 2. MEMPERBAIKI NOTIFIKASI AGAR TIDAK NUMPUK DENGAN SEARCH BAR */
-        .notif-stack {
-            position: fixed;
-            bottom: 20px; /* Diturunkan drastis agar aman di pojok bawah */
-            left: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            pointer-events: none;
-        }
-
-        /* 3. PERBAIKAN TAMPILAN LAPTOP / DESKTOP (RESPONSIVE) */
         @media screen and (min-width: 768px) {
             #portal-content {
                 max-width: 1000px;
@@ -121,6 +112,7 @@
             .nasa-card {
                 max-width: 600px;
             }
+
             #nasa-data img, .nasa-card img {
                 height: 250px !important;
             }
@@ -131,94 +123,105 @@
 </head>
 <body>
 
-    <!-- ===================== LOADING SCREEN ===================== -->
-    <div id="loading-screen">
-        <div class="load-percent" id="load-percent">0%</div>
-        <div class="premium-loader">
-            <div class="loader-bar" id="loader-bar"></div>
-        </div>
-        <div class="load-text" id="load-status">SYSTEM INITIALIZING</div>
-        <div class="load-granted" id="load-granted">ACCESS GRANTED</div>
-        <div class="welcome-sequence" id="welcome-sequence">
-            <div class="welcome-text">WELCOME</div>
-            <div class="angkasa-text">ANGKASA</div>
-        </div>
+    <!-- ===================== LATAR TEMA (VIDEO, MELEKAT, TANPA KONTROL) ===================== -->
+    <div class="theme-bg" aria-hidden="true">
+        <video id="themeVideo" class="theme-video" muted loop playsinline autoplay
+               preload="auto" disablepictureinpicture controlslist="nodownload noremoteplayback nofullscreen"></video>
+        <div class="theme-veil"></div>
+        <div class="theme-vignette"></div>
+    </div>
+
+    <!-- ===================== INTRO — MENGGANTIKAN LOADING SCREEN ===================== -->
+    <div id="introScreen" class="intro-screen">
+        <video id="introVideo" class="intro-video" muted playsinline autoplay
+               preload="auto" disablepictureinpicture controlslist="nodownload noremoteplayback nofullscreen" aria-hidden="true"></video>
+        <div class="intro-veil"></div>
+        <button id="skipIntro" class="skip-intro" type="button" aria-label="Lewati intro">
+            <span>SKIP</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8V4zm11 0h3v16h-3V4z"/></svg>
+        </button>
+    </div>
+
+    <!-- ===================== ROUTE TRANSITION (NAVIGASI CEPAT) ===================== -->
+    <div id="routeOverlay" class="route-overlay" aria-hidden="true">
+        <div class="route-spinner"></div>
+        <div class="route-text" id="routeText">CONNECTING</div>
     </div>
 
     <!-- ===================== PORTAL CONTENT ===================== -->
     <div id="portal-content" style="display:none;">
 
         <!-- MARQUEE -->
-        <div class="marquee-container" id="marquee-container">
+        <div class="marquee-container" id="marquee-container" data-assemble>
             <div class="marquee-track">
                 <span>Selamat datang di portal EAC &nbsp;•&nbsp; Nikmatin fitur yang tersedia disini &nbsp;•&nbsp; Akses kelola pendaftaran serta informasi yang akurat &nbsp;•&nbsp; EAC PUSAT INFORMASI &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
                 <span>Selamat datang di portal EAC &nbsp;•&nbsp; Nikmatin fitur yang tersedia disini &nbsp;•&nbsp; Akses kelola pendaftaran serta informasi yang akurat &nbsp;•&nbsp; EAC PUSAT INFORMASI &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
             </div>
         </div>
 
-        <header class="header-section">
-            <div class="status-capsule"><div id="status-dot"></div>SEMUA SISTEM ONLINE</div>
-            <h1 class="title-portal" id="title-portal">PORTAL EAC</h1>
-            <p class="welcome-greet">Selamat Datang, <span style="color:var(--accent-purple)">Angkasa</span></p>
-            <div class="time-display" id="eac-time">00:00:00 // EAC-TIME</div>
+        <header class="header-section" data-assemble data-reveal>
+            <div class="status-capsule" data-reveal-item><div id="status-dot"></div>SEMUA SISTEM ONLINE</div>
+            <h1 class="title-portal" id="title-portal" data-reveal-item>PORTAL EAC</h1>
+            <p class="welcome-greet" data-reveal-item>Selamat Datang, <span style="color:var(--accent-purple)">Angkasa</span></p>
+            <div class="time-display" id="eac-time" data-reveal-item>00:00:00 // EAC-TIME</div>
         </header>
 
-        <div class="nasa-card">
+        <div class="nasa-card" data-assemble data-reveal>
             <div id="nasa-data">
                 <div style="height:150px;display:flex;align-items:center;justify-content:center;color:#fff;">Fetching Satellite Data...</div>
             </div>
         </div>
 
-        <div class="search-bar">
+        <div class="search-bar" data-assemble data-reveal>
             <input type="text" id="portalSearch" placeholder="Cari menu akses..." onkeyup="searchMenu()">
         </div>
 
-        <div class="mini-status">
-            <span>SERVER: STABIL</span>
-            <span>PING: <span id="ping-val">--</span> MS</span>
+        <div class="mini-status" data-assemble data-reveal>
+            <span data-reveal-item>SERVER: STABIL</span>
+            <span data-reveal-item>PING: <span id="ping-val">--</span> MS</span>
         </div>
 
         <!-- CARDS -->
-        <div class="card-container" id="cardContainer">
-            <div class="card" onclick="goto('src/components/registration.html', 'Registrasi 1')">
+        <div class="card-container" id="cardContainer" data-reveal-group>
+            <div class="card" data-assemble data-reveal-item onclick="goto('src/components/registration.html', 'Registrasi 1')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
                 <div class="tag-label">GABUNG</div>
                 <h3>REGISTRASI EAC 1</h3>
                 <p>Pendaftaran utama bagi anggota baru yang ingin bergabung.</p>
             </div>
-            <div class="card" onclick="goto('src/components/registration2.html', 'Registrasi 2')">
+            <div class="card" data-assemble data-reveal-item onclick="goto('src/components/registration2.html', 'Registrasi 2')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <div class="tag-label">GABUNG PROYEK KEDUA</div>
                 <h3>REGISTRASI EAC 2</h3>
                 <p>Pendaftaran kolaborasi lanjutan kedua untuk proyek bersama.</p>
             </div>
-            <div class="card" onclick="goto('https://whatsapp.com/channel/0029VbCN4sQLo4hhDCkOHX1m', 'Saluran WhatsApp')">
+            <div class="card" data-assemble data-reveal-item onclick="goto('https://whatsapp.com/channel/0029VbCN4sQLo4hhDCkOHX1m', 'Saluran WhatsApp')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                 <div class="tag-label">INFO</div>
                 <h3>Saluran WhatsApp</h3>
                 <p>Gabung ke saluran resmi untuk mendapatkan info terbaru kegiatan kami.</p>
             </div>
-            
-            <div class="card" onclick="goto('https://monolith-eac.vercel.app/', 'Pusat Monolith')">
+
+            <div class="card" data-assemble data-reveal-item onclick="goto('https://monolith-eac.vercel.app/', 'Pusat Monolith')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
                 <div class="tag-label">MONOLITH</div>
                 <h3>PUSAT MONOLITH</h3>
                 <p>Akses menuju pusat data dan eksplorasi Monolith EAC.</p>
             </div>
 
-            <div class="card" onclick="goto('pages/information.html', 'Website Utama')">
+            <div class="card" data-assemble data-reveal-item onclick="goto('pages/information.html', 'Website Utama')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                 <div class="tag-label">WEB</div>
                 <h3>Website Utama</h3>
                 <p>Akses ke pengelolaan pusat informasi astro dengan tampilan visual terbaik.</p>
             </div>
-            <div class="card" onclick="goto('https://eac-ai.vercel.app', 'Asisten AI')">
+            <div class="card" data-assemble data-reveal-item onclick="goto('https://eac-ai.vercel.app', 'Asisten AI')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
                 <div class="tag-label">BOT</div>
                 <h3>Asisten AI</h3>
                 <p>Tanya jawab otomatis seputar astronomi dan sains serta lainnya.</p>
             </div>
-            <div class="card" onclick="goto('src/calculator.html', 'Kalkulator Ilmiah')">
+            <div class="card" data-assemble data-reveal-item onclick="goto('src/calculator.html', 'Kalkulator Ilmiah')">
                 <svg class="card-action-icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10"></line><line x1="12" y1="10" x2="12" y2="10"></line><line x1="16" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="8" y2="14"></line><line x1="12" y1="14" x2="12" y2="14"></line><line x1="16" y1="14" x2="16" y2="14"></line><line x1="8" y1="18" x2="8" y2="18"></line><line x1="12" y1="18" x2="12" y2="18"></line><line x1="16" y1="18" x2="16" y2="18"></line></svg>
                 <div class="tag-label">TOOLS</div>
                 <h3>Kalkulator Ilmiah</h3>
@@ -227,7 +230,7 @@
         </div>
 
         <!-- FAB -->
-        <div class="fab-wrapper" id="fabWrapper">
+        <div class="fab-wrapper" id="fabWrapper" data-assemble>
             <div class="fab-menu">
                 <div class="fab-item" onclick="openModal('modal-settings')">
                     <span class="fab-label">Pengaturan</span>
@@ -259,7 +262,7 @@
             </div>
         </div>
 
-        <div class="footer">SISTEM TERKENDALI AMAN | EAC PUSAT INFORMASI</div>
+        <div class="footer" data-reveal>SISTEM TERKENDALI AMAN | EAC PUSAT INFORMASI</div>
     </div>
 
     <!-- ===================== MODAL PENGATURAN ===================== -->
@@ -284,7 +287,7 @@
                     <span class="setting-name"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" class="setting-svg"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>Musik Ambient (Space)</span>
                     <span class="setting-desc">Putar musik latar angkasa</span>
                 </div>
-                <label class="toggle-switch"><input type="checkbox" id="toggle-music" onchange="toggleMusic(this)"><span class="toggle-slider"></span></label>
+                <label class="toggle-switch"><input type="checkbox" id="toggle-music" checked onchange="toggleMusic(this)"><span class="toggle-slider"></span></label>
             </div>
             <div class="setting-row">
                 <div class="setting-info">
@@ -329,7 +332,7 @@
         <div class="modal-glass">
             <div class="modal-header">
                 <span class="modal-title">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px;color:var(--accent-cyan)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px;color:var(--accent-cyan)"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                     ATURAN EAC
                 </span>
                 <button class="modal-close" onclick="closeModal('modal-rules')">✕</button>
@@ -351,7 +354,7 @@
                 <div><strong>Saling Bantu & Berbagi</strong><p>Dukung sesama anggota dalam belajar dan berkarya bersama.</p></div>
             </div>
             <div class="rules-section-label" style="margin-top:16px;">
-                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                 ATURAN PENGGUNAAN WEB
             </div>
             <div class="rule-item">
@@ -373,21 +376,28 @@
         </div>
     </div>
 
-    <!-- NOTIFIKASI STACK -->
-    <div class="notif-stack">
-        <div class="sys-notif" id="sys-notif">
+    <!-- ===================== NOTIFIKASI — POJOK KIRI ATAS ===================== -->
+    <div class="notif-stack" id="notifStack" aria-live="polite">
+        <div class="sys-notif" id="sys-notif" data-notif>
             <div class="sys-notif-dot"></div>
             <span>Sistem Aktif</span>
+            <button class="notif-close" type="button" aria-label="Tutup notifikasi Sistem Aktif">×</button>
         </div>
-        <div class="sys-notif-2" id="sys-notif-2">
+        <div class="sys-notif-2" id="sys-notif-2" data-notif>
             <div class="sys-notif-dot-2"></div>
             <span>Server Stabil</span>
+            <button class="notif-close" type="button" aria-label="Tutup notifikasi Server Stabil">×</button>
+        </div>
+        <div class="sys-notif-3" id="sys-notif-3" data-notif>
+            <div class="sys-notif-dot-3"></div>
+            <span>Backsound Utama Aktif</span>
+            <button class="notif-close" type="button" aria-label="Tutup notifikasi Backsound Utama Aktif">×</button>
         </div>
     </div>
 
     <!-- AUDIO -->
     <audio id="audio-sfx" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
-    <audio id="audio-ambient" src="https://image2url.com/r2/default/files/1775920457054-bdd61149-463b-4acc-8a8f-7e17bb5d10fa.interstellar theme" preload="auto" loop></audio>
+    <audio id="audio-ambient" preload="auto" loop></audio>
 
     <script src="script.js"></script>
 </body>
