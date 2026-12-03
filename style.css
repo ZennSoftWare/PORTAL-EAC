@@ -167,6 +167,70 @@ body {
 }
 .skip-intro:active { transform: scale(.95); transition-duration: .12s; }
 
+/* ── Gate intro: hanya tampil saat browser memblokir autoplay bersuara ── */
+.intro-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(96, 76, 180, .16), transparent 55%),
+        radial-gradient(circle at 50% 50%, #090b14 0%, #040509 72%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.intro-gate.show { display: flex; }
+.gate-start {
+    border: 0;
+    background: transparent;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 30px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.gate-orbit {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(167, 139, 250, .40);
+    background: linear-gradient(145deg, rgba(40, 44, 68, .75), rgba(12, 14, 24, .85));
+    box-shadow: 0 0 0 8px rgba(167, 139, 250, .06), 0 0 40px rgba(167, 139, 250, .22),
+                inset 0 1px 0 rgba(255, 255, 255, .12);
+    animation: gate-breathe 2.6s var(--ease-fluid) infinite;
+}
+.gate-orbit svg {
+    width: 26px; height: 26px;
+    fill: var(--text-main);
+    margin-left: 3px;
+    filter: drop-shadow(0 0 12px rgba(110, 231, 255, .35));
+}
+@keyframes gate-breathe {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 8px rgba(167,139,250,.06), 0 0 36px rgba(167,139,250,.18), inset 0 1px 0 rgba(255,255,255,.12); }
+    50%      { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(167,139,250,.10), 0 0 54px rgba(167,139,250,.32), inset 0 1px 0 rgba(255,255,255,.18); }
+}
+.gate-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2.6px;
+    text-align: center;
+}
+.gate-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px; letter-spacing: 2px;
+    color: var(--text-muted);
+    text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+    .gate-orbit { animation: none; }
+}
+
 /* ============================================================
    ROUTE TRANSITION
    ============================================================ */

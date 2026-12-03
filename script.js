@@ -38,7 +38,7 @@ function init() {
 
 function cacheElements() {
     const ids = [
-        'introScreen', 'introVideo', 'skipIntro', 'themeVideo',
+        'introScreen', 'introVideo', 'skipIntro', 'introGate', 'gateStart', 'themeVideo',
         'portal-content', 'routeOverlay', 'routeText', 'notifStack',
         'audio-sfx', 'audio-ambient', 'eac-time', 'ping-val', 'ping-icon',
         'nasa-data', 'portalSearch', 'fabWrapper', 'toggle-sfx',
@@ -104,50 +104,59 @@ function wireMedia() {
    akan diputar muted dulu, lalu dimunyikan pada interaksi pertama. */
 function playIntroWithSound(video) {
     if (!video) return;
-    let unlocked = false;
 
-    const playMuted = () => {
-        video.muted = true;
-        const p = video.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+    const gate = els.introGate;
+    const startBtn = els.gateStart;
+    let started = false;
+
+    const showGate = () => {
+        gateActive = true;
+        if (gate) {
+            gate.classList.add('show');
+            gate.setAttribute('aria-hidden', 'false');
+        }
+        video.pause();
     };
 
-    // Satu jalur unlock saja. Dipanggil maksimal sekali per gesture agar
-    // tidak ada dua play() bersamaan yang bisa membuat video macet.
-    const unlock = () => {
-        if (unlocked) return;
-        unlocked = true;
+    const hideGate = () => {
+        gateActive = false;
+        if (gate) {
+            gate.classList.remove('show');
+            gate.setAttribute('aria-hidden', 'true');
+        }
+    };
+
+    // Dipanggil dari gesture nyata pengguna → autoplay bersuara diizinkan.
+    const start = () => {
+        if (started) return;
+        started = true;
+        hideGate();
         video.muted = false;
         video.volume = 0.6;
-        if (video.paused) {
-            const p = video.play();
-            if (p && typeof p.catch === 'function') {
-                p.catch(() => {
-                    unlocked = false;
-                    playMuted();          // tetap lanjut walau suara ditolak
-                });
-            }
+        video.currentTime = 0;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+                // Sangat jarang: tetap putar muted agar intro tidak mati.
+                video.muted = true;
+                video.play().catch(() => {});
+            });
         }
-        ['pointerup', 'mouseup', 'touchend'].forEach(evt => {
-            document.removeEventListener(evt, unlock, true);
-        });
-        document.removeEventListener('keydown', unlock, true);
     };
+
+    if (startBtn) startBtn.addEventListener('click', start, { once: true });
+    if (gate) {
+        gate.addEventListener('pointerup', () => { if (gateActive) start(); }, { passive: true });
+    }
 
     video.volume = 0.6;
     video.muted = false;
     const p = video.play();
 
     if (p && typeof p.then === 'function') {
-        p.then(() => { unlocked = true; }).catch(() => {
-            // Autoplay bersuara diblokir: putar muted, lalu buka suara
-            // pada interaksi pertama pengguna.
-            playMuted();
-            ['pointerup', 'mouseup', 'touchend'].forEach(evt => {
-                document.addEventListener(evt, unlock, true);
-            });
-            document.addEventListener('keydown', unlock, true);
-        });
+        p.then(hideGate).catch(showGate);
+    } else if (navigator.getAutoplayPolicy && navigator.getAutoplayPolicy(video) === 'allowed-muted') {
+        showGate();
     }
 }
 
@@ -167,6 +176,7 @@ function playTheme() {
    INTRO — SKIP, selesai alami, transisi ke portal
    ============================================================ */
 let introFinished = false;
+let gateActive = false;
 let introFallbackTimer = null;
 let introMaxTimer = null;
 let introWatchTimer = null;
@@ -212,7 +222,7 @@ function wireIntro() {
         // selama intro belum selesai (maksimal 3 kali).
         let pauseRetries = 0;
         video.addEventListener('pause', () => {
-            if (introFinished || pauseRetries >= 3) return;
+            if (introFinished || gateActive || pauseRetries >= 3) return;
             pauseRetries++;
             window.setTimeout(() => {
                 if (!introFinished) video.play().catch(() => {});
@@ -238,6 +248,12 @@ function finishIntro() {
 
     const screen = els.introScreen;
     const video = els.introVideo;
+    const gate = els.introGate;
+    if (gate) {
+        gate.classList.remove('show');
+        gate.setAttribute('aria-hidden', 'true');
+    }
+    gateActive = false;
 
     if (screen) {
         screen.classList.add('is-leaving');
@@ -729,7 +745,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=5').catch(() => {});
         });
     }
 }
