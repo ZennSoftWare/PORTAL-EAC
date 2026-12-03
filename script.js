@@ -91,10 +91,12 @@ function wireMedia() {
     document.addEventListener('contextmenu', e => {
         if (e.target.closest && e.target.closest('.intro-video, .theme-video')) e.preventDefault();
     });
+    // Video tidak boleh merespons sentuhan/klik sama sekali. CSS
+    // pointer-events:none sudah menangani ini; hindari preventDefault pada
+    // pointerdown karena pada iOS dapat mengganggu gesture & tombol SKIP.
     [intro, theme].forEach(v => {
         if (!v) return;
         v.addEventListener('dragstart', e => e.preventDefault());
-        v.addEventListener('pointerdown', e => e.preventDefault());
     });
 }
 
@@ -102,30 +104,49 @@ function wireMedia() {
    akan diputar muted dulu, lalu dimunyikan pada interaksi pertama. */
 function playIntroWithSound(video) {
     if (!video) return;
-    const unmute = () => {
-        video.muted = false;
-        video.volume = 0.6;
-        video.play().catch(() => {});
+    let unlocked = false;
+
+    const playMuted = () => {
+        video.muted = true;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
     };
 
+    // Satu jalur unlock saja. Dipanggil maksimal sekali per gesture agar
+    // tidak ada dua play() bersamaan yang bisa membuat video macet.
+    const unlock = () => {
+        if (unlocked) return;
+        unlocked = true;
+        video.muted = false;
+        video.volume = 0.6;
+        if (video.paused) {
+            const p = video.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(() => {
+                    unlocked = false;
+                    playMuted();          // tetap lanjut walau suara ditolak
+                });
+            }
+        }
+        ['pointerup', 'mouseup', 'touchend'].forEach(evt => {
+            document.removeEventListener(evt, unlock, true);
+        });
+        document.removeEventListener('keydown', unlock, true);
+    };
+
+    video.volume = 0.6;
     video.muted = false;
     const p = video.play();
 
     if (p && typeof p.then === 'function') {
-        p.then(unmute).catch(() => {
-            video.muted = true;
-            const mutedPlay = video.play();
-            if (mutedPlay && typeof mutedPlay.catch === 'function') mutedPlay.catch(() => {});
-
-            const once = () => {
-                unmute();
-                document.removeEventListener('pointerdown', once);
-                document.removeEventListener('touchstart', once);
-                document.removeEventListener('keydown', once);
-            };
-            document.addEventListener('pointerdown', once, { once: true });
-            document.addEventListener('touchstart', once, { once: true });
-            document.addEventListener('keydown', once, { once: true });
+        p.then(() => { unlocked = true; }).catch(() => {
+            // Autoplay bersuara diblokir: putar muted, lalu buka suara
+            // pada interaksi pertama pengguna.
+            playMuted();
+            ['pointerup', 'mouseup', 'touchend'].forEach(evt => {
+                document.addEventListener(evt, unlock, true);
+            });
+            document.addEventListener('keydown', unlock, true);
         });
     }
 }
@@ -186,6 +207,17 @@ function wireIntro() {
             clearTimeout(introFallbackTimer);
             introFallbackTimer = setTimeout(() => finishIntro(), 1400);
         }, { once: true });
+
+        // Jika suatu gesture membuat video berhenti, putar lagi otomatis
+        // selama intro belum selesai (maksimal 3 kali).
+        let pauseRetries = 0;
+        video.addEventListener('pause', () => {
+            if (introFinished || pauseRetries >= 3) return;
+            pauseRetries++;
+            window.setTimeout(() => {
+                if (!introFinished) video.play().catch(() => {});
+            }, 140);
+        });
     }
 
     // Watch ringan: jaga agar SKIP tetap muncul walau event video tidak firing
@@ -671,9 +703,33 @@ if (navigator.getBattery) {
    CACHING — service worker + cache API hints
    ============================================================ */
 function wireCaching() {
+    // Buka ?reset=1 sekali untuk menghapus service worker & cache lama
+    if (new URLSearchParams(window.location.search).has('reset')) {
+        const jobs = [];
+        if ('serviceWorker' in navigator) {
+            jobs.push(
+                navigator.serviceWorker.getRegistrations()
+                    .then(rs => Promise.all(rs.map(r => r.unregister())))
+                    .catch(() => {})
+            );
+        }
+        if (window.caches) {
+            jobs.push(
+                caches.keys()
+                    .then(ks => Promise.all(ks.map(k => caches.delete(k))))
+                    .catch(() => {})
+            );
+        }
+        Promise.all(jobs).then(() => {
+            window.location.replace(window.location.pathname + window.location.hash);
+        });
+        return;
+    }
+
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js').catch(() => {});
+            // Versi query membuat browser selalu mengambil sw.js terbaru
+            navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
         });
     }
 }

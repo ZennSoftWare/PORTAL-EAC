@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#080910">
     <meta name="google-site-verification" content="rWKlgv6IV-AngIYqjxa7bGNA4gVki79enDYFKdBBI7M" />
     <title>PORTAL EAC</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=4">
 
     <!-- ===================== PENAMBAHAN SEO & META DATA ===================== -->
     <link rel="icon" type="image/jpeg" href="assets/favicon-eac.jpg">
@@ -132,8 +132,9 @@
 
     <!-- ===================== INTRO — MENGGANTIKAN LOADING SCREEN ===================== -->
     <div id="introScreen" class="intro-screen">
-        <video id="introVideo" class="intro-video" playsinline autoplay
-               preload="auto" disablepictureinpicture controlslist="nodownload noremoteplayback nofullscreen" aria-hidden="true"></video>
+        <video id="introVideo" class="intro-video" playsinline webkit-playsinline x5-playsinline
+               autoplay preload="auto" disableremoteplayback
+               disablepictureinpicture controlslist="nodownload noremoteplayback nofullscreen" aria-hidden="true"></video>
         <div class="intro-veil"></div>
         <button id="skipIntro" class="skip-intro" type="button" aria-label="Lewati intro">
             <span>SKIP</span>
@@ -424,6 +425,6 @@
     <audio id="audio-sfx" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
     <audio id="audio-ambient" preload="auto" loop></audio>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=4"></script>
 </body>
 </html>
