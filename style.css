@@ -197,29 +197,29 @@ body {
 }
 .gate-visual {
     position: relative;
-    width: min(66vw, 260px);
-    height: min(20vw, 78px);
-    perspective: 1000px;
+    width: min(74vw, 300px);
+    height: min(26vw, 100px);
+    perspective: 1200px;
     filter: drop-shadow(0 0 24px rgba(167, 139, 250, .20)) drop-shadow(0 0 54px rgba(240, 184, 102, .10));
 }
-.gate-ring {
+.gate-disk {
     position: absolute;
     left: 50%; top: 50%;
     width: 100%;
-    aspect-ratio: 980 / 1005;
+    aspect-ratio: 1;
     transform-style: preserve-3d;
-    animation: gate-ring-spin 16s linear infinite;
+    animation: gate-disk-spin 14s linear infinite;
 }
-.gate-ring img { display: block; width: 100%; height: 100%; }
-@keyframes gate-ring-spin {
-    from { transform: translate(-50%, -50%) rotateX(73deg) rotateZ(0deg); }
-    to   { transform: translate(-50%, -50%) rotateX(73deg) rotateZ(360deg); }
+.gate-disk img { display: block; width: 100%; height: 100%; }
+@keyframes gate-disk-spin {
+    from { transform: translate(-50%, -50%) rotateX(80deg) rotateZ(0deg); }
+    to   { transform: translate(-50%, -50%) rotateX(80deg) rotateZ(360deg); }
 }
-.gate-sphere {
+.gate-core {
     position: absolute;
     left: 50%; top: 50%;
-    width: 15.1%;
-    aspect-ratio: 1;
+    width: 27%;
+    aspect-ratio: 260 / 350;
     transform: translate(-50%, -50%);
     z-index: 2;
 }
@@ -234,7 +234,7 @@ body {
     .gate-title { font-size: 9.5px; letter-spacing: 1.8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .gate-ring { animation: none; }
+    .gate-disk { animation: none; }
 }
 
 /* ============================================================
