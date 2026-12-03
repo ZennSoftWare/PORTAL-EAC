@@ -3,7 +3,7 @@
    Version di-bump setiap kali aset statis berubah.
    ============================================================ */
 
-const CACHE_VERSION = 'portal-eac-v1';
+const CACHE_VERSION = 'portal-eac-v2';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const MEDIA_CACHE = CACHE_VERSION + '-media';
 
@@ -13,9 +13,9 @@ const SHELL_ASSETS = [
     './style.css',
     './script.js',
     './sw.js',
-    './assets/favicon-eac.jpg',
-    './assets/interstellar.mp3',
-    './assets/tema/tema.mp4'
+    './assets/favicon-eac.jpg'
+    // Audio & video tidak di-precache saat install agar intro tidak berat.
+    // Keduanya di-cache otomatis pada fetch pertama (lihat handler fetch).
 ];
 
 self.addEventListener('install', event => {
