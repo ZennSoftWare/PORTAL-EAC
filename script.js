@@ -33,8 +33,6 @@ function init() {
     wireNotifications();
     wireGlobalEffects();
     wireCaching();
-    loadNasaData();
-    startClocks();
     attachSfxListeners();
 }
 
@@ -42,7 +40,7 @@ function cacheElements() {
     const ids = [
         'introScreen', 'introVideo', 'skipIntro', 'themeVideo',
         'portal-content', 'routeOverlay', 'routeText', 'notifStack',
-        'audio-sfx', 'audio-ambient', 'eac-time', 'ping-val',
+        'audio-sfx', 'audio-ambient', 'eac-time', 'ping-val', 'ping-icon',
         'nasa-data', 'portalSearch', 'fabWrapper', 'toggle-sfx',
         'toggle-music', 'battery-val'
     ];
@@ -62,9 +60,10 @@ function wireMedia() {
 
     if (intro) {
         intro.src = mediaPath('assets', 'intro', 'intro.mp4');
-        intro.muted = true;
         intro.disablePictureInPicture = true;
+        intro.volume = 0.6;
         intro.load();
+        playIntroWithSound(intro);
     }
 
     if (theme) {
@@ -99,6 +98,38 @@ function wireMedia() {
     });
 }
 
+/* Suara intro dipertahankan. Browser yang melarang autoplay bersuara
+   akan diputar muted dulu, lalu dimunyikan pada interaksi pertama. */
+function playIntroWithSound(video) {
+    if (!video) return;
+    const unmute = () => {
+        video.muted = false;
+        video.volume = 0.6;
+        video.play().catch(() => {});
+    };
+
+    video.muted = false;
+    const p = video.play();
+
+    if (p && typeof p.then === 'function') {
+        p.then(unmute).catch(() => {
+            video.muted = true;
+            const mutedPlay = video.play();
+            if (mutedPlay && typeof mutedPlay.catch === 'function') mutedPlay.catch(() => {});
+
+            const once = () => {
+                unmute();
+                document.removeEventListener('pointerdown', once);
+                document.removeEventListener('touchstart', once);
+                document.removeEventListener('keydown', once);
+            };
+            document.addEventListener('pointerdown', once, { once: true });
+            document.addEventListener('touchstart', once, { once: true });
+            document.addEventListener('keydown', once, { once: true });
+        });
+    }
+}
+
 function playTheme() {
     const v = els.themeVideo;
     if (!v) return;
@@ -117,6 +148,12 @@ function playTheme() {
 let introFinished = false;
 let introFallbackTimer = null;
 let introMaxTimer = null;
+let introWatchTimer = null;
+let skipShown = false;
+
+// Teks UNIVERSE X EAC (~0-3s) + EAC (~6-7s) selesai, lalu klip luar
+// angkasa dimulai ~8s. Tombol SKIP baru muncul setelah titik itu.
+const SKIP_AT = 8;
 
 function wireIntro() {
     const screen = els.introScreen;
@@ -124,16 +161,25 @@ function wireIntro() {
     const skip = els.skipIntro;
     if (!screen) { revealPortal(); return; }
 
-    const revealSkip = () => screen.classList.add('intro-ready');
+    const revealSkip = () => {
+        if (skipShown) return;
+        skipShown = true;
+        screen.classList.add('intro-ready');
+    };
+
+    const checkSkip = () => {
+        if (video && video.currentTime >= SKIP_AT) revealSkip();
+    };
 
     if (video) {
-        video.addEventListener('loadeddata', () => {
-            revealSkip();
-            const p = video.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-        }, { once: true });
+        ['timeupdate', 'seeked', 'playing', 'loadeddata'].forEach(evt => {
+            video.addEventListener(evt, checkSkip, { passive: true });
+        });
 
-        video.addEventListener('ended', () => finishIntro(), { once: true });
+        video.addEventListener('ended', () => {
+            revealSkip();
+            finishIntro();
+        }, { once: true });
 
         video.addEventListener('error', () => {
             revealSkip();
@@ -142,8 +188,8 @@ function wireIntro() {
         }, { once: true });
     }
 
-    // Tampilkan SKIP paling lambat 2,5 detik walau video masih buffering
-    introFallbackTimer = setTimeout(revealSkip, 2500);
+    // Watch ringan: jaga agar SKIP tetap muncul walau event video tidak firing
+    introWatchTimer = window.setInterval(checkSkip, 250);
 
     // Pengaman: intro tidak boleh menggantung walau video bermasalah
     introMaxTimer = window.setTimeout(() => finishIntro(), 52000);
@@ -156,6 +202,7 @@ function finishIntro() {
     introFinished = true;
     clearTimeout(introFallbackTimer);
     clearTimeout(introMaxTimer);
+    window.clearInterval(introWatchTimer);
 
     const screen = els.introScreen;
     const video = els.introVideo;
@@ -181,6 +228,9 @@ function revealPortal() {
     playTheme();
     startAmbient();
     attachSfxListeners();
+
+    // Kerja berat ditunda sampai intro selesai agar intro ringan
+    window.setTimeout(() => { loadNasaData(); startClocks(); }, 350);
 
     runAssembly().then(initScrollReveal);
     showNotifications();
@@ -218,10 +268,29 @@ function startAmbient() {
 /* ============================================================
    NOTIFIKASI — 3 notif di kiri atas, tiap punya tombol ×
    ============================================================ */
+const notifTimers = new WeakMap();
+
+function closeNotif(el) {
+    if (!el || el.dataset.closed === 'true') return;
+    el.dataset.closed = 'true';
+    const timer = notifTimers.get(el);
+    if (timer) window.clearTimeout(timer);
+    notifTimers.delete(el);
+
+    el.classList.remove('show');
+    el.classList.add('closing');                  // bergeser masuk ke pojok kiri
+    window.setTimeout(() => { el.style.display = 'none'; }, 620);
+}
+
 function showNotifications() {
     const items = document.querySelectorAll('[data-notif]');
     items.forEach((el, i) => {
-        window.setTimeout(() => el.classList.add('show'), 260 + i * 130);
+        window.setTimeout(() => {
+            if (el.dataset.closed === 'true') return;
+            el.classList.add('show');
+            // Otomatis tutup ~3,6 detik setelah muncul
+            notifTimers.set(el, window.setTimeout(() => closeNotif(el), 3600));
+        }, 260 + i * 130);
     });
 }
 
@@ -232,11 +301,7 @@ function wireNotifications() {
         const btn = e.target.closest('.notif-close');
         if (!btn) return;
         playSfx();
-        const notif = btn.closest('[data-notif]');
-        if (!notif) return;
-        notif.classList.remove('show');
-        notif.classList.add('closing');           // bergeser masuk ke pojok kiri
-        window.setTimeout(() => { notif.style.display = 'none'; }, 620);
+        closeNotif(btn.closest('[data-notif]'));
     });
 }
 
@@ -313,9 +378,13 @@ function initScrollReveal() {
     let lastY = window.scrollY;
     let direction = 1;                 // 1 = ke bawah, -1 = ke atas
     let ticking = false;
+    const revealState = new WeakMap(); // hindari style churn tiap frame
 
-    const clearClasses = el => {
+    const applyState = (el, state) => {
+        if (revealState.get(el) === state) return;
+        revealState.set(el, state);
         el.classList.remove('rv-in', 'rv-hidden-down', 'rv-hidden-up', 'rv-exit-up', 'rv-exit-down');
+        el.classList.add(state);
     };
 
     // Hitung ulang status tiap elemen dari posisi aktual sehingga animasi
@@ -329,14 +398,13 @@ function initScrollReveal() {
             if (el.style.display === 'none') return;
             const rect = el.getBoundingClientRect();
             const visible = rect.bottom > 0 && rect.top < limit;
-            clearClasses(el);
 
             if (visible) {
-                el.classList.add('rv-in');
+                applyState(el, 'rv-in');
             } else if (dir >= 0) {
-                el.classList.add(rect.top < 0 ? 'rv-exit-up' : 'rv-hidden-down');
+                applyState(el, rect.top < 0 ? 'rv-exit-up' : 'rv-hidden-down');
             } else {
-                el.classList.add(rect.top < 0 ? 'rv-hidden-up' : 'rv-exit-down');
+                applyState(el, rect.top < 0 ? 'rv-hidden-up' : 'rv-exit-down');
             }
         });
     };
@@ -433,11 +501,17 @@ function startClocks() {
     setInterval(() => {
         if (document.hidden) return;
         const p = Math.floor(Math.random() * 100) + 10;
-        const el = els['ping-val'];
-        if (el) {
-            el.innerText = p;
-            el.style.color = p < 50 ? '#38e3ad' : '#f0b866';
+
+        // Hijau = sinyal bagus, kuning = sedang, merah = lemah
+        const color = p <= 45 ? '#38e3ad' : p <= 75 ? '#f0b866' : '#ff6b6b';
+
+        const val = els['ping-val'];
+        if (val) {
+            val.innerText = p;
+            val.style.color = color;
         }
+        const icon = els['ping-icon'];
+        if (icon) icon.style.color = color;
     }, 3000);
 }
 
@@ -533,11 +607,7 @@ function toggleMusic(el) {
         ambientAudio.pause();
         document.body.classList.remove('audio-on');
         const notif = document.getElementById('sys-notif-3');
-        if (notif) {
-            notif.classList.remove('show');
-            notif.classList.add('closing');
-            window.setTimeout(() => { notif.style.display = 'none'; }, 620);
-        }
+        if (notif) closeNotif(notif);
     }
 }
 
