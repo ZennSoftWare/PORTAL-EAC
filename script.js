@@ -39,6 +39,7 @@ function init() {
 function cacheElements() {
     const ids = [
         'introScreen', 'introVideo', 'skipIntro', 'introGate', 'gateStart', 'themeVideo',
+        'routeVideo',
         'portal-content', 'routeOverlay', 'routeText', 'notifStack',
         'audio-sfx', 'audio-ambient', 'eac-time', 'ping-val', 'ping-icon',
         'nasa-data', 'portalSearch', 'fabWrapper', 'toggle-sfx',
@@ -101,6 +102,31 @@ function wireMedia() {
         gateVideo.addEventListener('ended', playGate);
     }
 
+    // Video loading pembuka portal: path dirangkai saat runtime, tanpa kontrol
+    // & tanpa nama file. Dipakai oleh goto() untuk semua portal.
+    const routeVideo = els.routeVideo;
+    if (routeVideo) {
+        routeVideo.muted = true;
+        routeVideo.loop = false;
+        routeVideo.playsInline = true;
+        routeVideo.disablePictureInPicture = true;
+        routeVideo.draggable = false;
+        fetch(mediaPath('assets', 'loadingScreen', 'loadingScreen.mp4'))
+            .then(r => r.blob())
+            .then(blob => {
+                routeVideo.src = URL.createObjectURL(blob);
+                return blob;
+            })
+            .catch(() => { routeVideo.src = mediaPath('assets', 'loadingScreen', 'loadingScreen.mp4'); });
+
+        // Rasio asli dipakai apa adanya (video 16:9); CSS contain menjaga frame.
+        routeVideo.addEventListener('loadedmetadata', () => {
+            if (routeVideo.videoWidth && routeVideo.videoHeight) {
+                routeVideo.style.aspectRatio = routeVideo.videoWidth + ' / ' + routeVideo.videoHeight;
+            }
+        });
+    }
+
     if (ambient) {
         ambient.src = mediaPath('assets', 'interstellar.mp3');
         ambient.loop = true;
@@ -115,12 +141,12 @@ function wireMedia() {
 
     // Media tidak bisa diklik, di-drag, atau dibuka via context menu
     document.addEventListener('contextmenu', e => {
-        if (e.target.closest && e.target.closest('.intro-video, .theme-video, .gate-blackhole')) e.preventDefault();
+        if (e.target.closest && e.target.closest('.intro-video, .theme-video, .gate-blackhole, .route-video')) e.preventDefault();
     });
     // Video & gambar tidak boleh merespons sentuhan/klik sama sekali. CSS
     // pointer-events:none sudah menangani ini; hindari preventDefault pada
     // pointerdown karena pada iOS dapat mengganggu gesture & tombol SKIP.
-    [intro, theme, gateVideo].forEach(v => {
+    [intro, theme, gateVideo, routeVideo].forEach(v => {
         if (!v) return;
         v.addEventListener('dragstart', e => e.preventDefault());
     });
@@ -642,16 +668,55 @@ function loadNasaData() {
         });
 }
 
-/* ── Navigasi dengan transisi ringan ──────────────────────── */
+/* ── Navigasi dengan video loading (pembuka saja, bukan penutup) ── */
+let routeNavigationActive = false;
+
 function goto(url, target) {
     playSfx();
+    if (routeNavigationActive) return;              // cegah dobel tap / klik berulang
     const overlay = els.routeOverlay;
     if (!overlay) { window.location.href = url; return; }
 
+    routeNavigationActive = true;
     const text = els.routeText;
     if (text) text.textContent = 'CONNECTING TO ' + String(target || '').toUpperCase();
     overlay.classList.add('open');
-    window.setTimeout(() => { window.location.href = url; }, 560);
+    overlay.setAttribute('aria-hidden', 'false');
+
+    let navigated = false;
+    const finish = () => {
+        if (navigated) return;
+        navigated = true;
+        // Penanda untuk portal tujuan agar tidak memutar loading dua kali.
+        try { sessionStorage.setItem('eac-route-loading-done', String(Date.now())); }
+        catch (err) { /* storage pribadi bisa diblokir */ }
+        window.location.href = url;
+    };
+
+    const video = els.routeVideo;
+    if (!video) { window.setTimeout(finish, 560); return; }
+
+    const start = () => {
+        try { video.currentTime = 0; } catch (err) {}
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+                // Autoplay ditolak: lanjut agar halaman tidak menggantung.
+                window.setTimeout(finish, 800);
+            });
+        }
+    };
+
+    // Navigasi HANYA setelah video mencapai akhir, bukan dipotong.
+    video.addEventListener('ended', finish, { once: true });
+    video.addEventListener('error', () => window.setTimeout(finish, 600), { once: true });
+
+    // Pengaman: memberi tambahan di luar durasi asli, jadi tidak memotong video.
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5.866667;
+    window.setTimeout(finish, dur * 1000 + 2500);
+
+    if (video.readyState >= 2) start();
+    else video.addEventListener('loadeddata', start, { once: true });
 }
 
 /* ── Modal ─────────────────────────────────────────────────── */
@@ -771,7 +836,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=9').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=12').catch(() => {});
         });
     }
 }
