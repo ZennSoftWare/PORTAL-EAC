@@ -119,7 +119,7 @@ function wireMedia() {
             })
             .catch(() => { routeVideo.src = mediaPath('assets', 'loadingScreen', 'loadingScreen.mp4'); });
 
-        // Rasio asli dipakai apa adanya (video 16:9); CSS contain menjaga frame.
+        // Master sudah 9:16 (frame 16:9 asli diberi padding, tidak diregang).
         routeVideo.addEventListener('loadedmetadata', () => {
             if (routeVideo.videoWidth && routeVideo.videoHeight) {
                 routeVideo.style.aspectRatio = routeVideo.videoWidth + ' / ' + routeVideo.videoHeight;
@@ -679,7 +679,7 @@ function goto(url, target) {
 
     routeNavigationActive = true;
     const text = els.routeText;
-    if (text) text.textContent = 'CONNECTING TO ' + String(target || '').toUpperCase();
+    if (text) text.textContent = 'MEMUAT ' + String(target || 'PORTAL').toUpperCase();
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
 
@@ -696,13 +696,20 @@ function goto(url, target) {
     const video = els.routeVideo;
     if (!video) { window.setTimeout(finish, 560); return; }
 
+    let playTries = 0;
     const start = () => {
         try { video.currentTime = 0; } catch (err) {}
         const p = video.play();
         if (p && typeof p.catch === 'function') {
             p.catch(() => {
-                // Autoplay ditolak: lanjut agar halaman tidak menggantung.
-                window.setTimeout(finish, 800);
+                playTries++;
+                if (playTries < 3) {
+                    video.muted = true;
+                    window.setTimeout(start, 160);
+                } else {
+                    // Video benar-benar gagal: lanjut agar tidak menggantung.
+                    window.setTimeout(finish, 500);
+                }
             });
         }
     };
@@ -715,8 +722,11 @@ function goto(url, target) {
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5.866667;
     window.setTimeout(finish, dur * 1000 + 2500);
 
-    if (video.readyState >= 2) start();
-    else video.addEventListener('loadeddata', start, { once: true });
+    // Langsung coba putar; ulangi saat data siap bila sempat tertahan.
+    start();
+    ['loadeddata', 'canplay'].forEach(evt => {
+        video.addEventListener(evt, () => { if (video.paused) start(); }, { once: true });
+    });
 }
 
 /* ── Modal ─────────────────────────────────────────────────── */
@@ -836,7 +846,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=12').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=13').catch(() => {});
         });
     }
 }
