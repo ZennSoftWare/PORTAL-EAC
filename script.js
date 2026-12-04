@@ -75,15 +75,30 @@ function wireMedia() {
         playTheme();
     }
 
-    // Gambar blackhole di gate: path dirangkai saat runtime, tanpa interaksi
-    const gateImage = document.querySelector('.gate-blackhole');
-    if (gateImage) {
-        gateImage.draggable = false;
+    // Video blackhole di gate: path dirangkai saat runtime, tanpa kontrol &
+    // tanpa nama file. Berputar terus (loop) selama gate tampil.
+    const gateVideo = document.querySelector('.gate-blackhole');
+    if (gateVideo) {
+        gateVideo.muted = true;
+        gateVideo.loop = true;
+        gateVideo.playsInline = true;
+        gateVideo.disablePictureInPicture = true;
+        gateVideo.draggable = false;
+
+        const playGate = () => {
+            const p = gateVideo.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        };
+
         // Pakai blob URL agar nama file tidak tampil di markup/DOM
-        fetch(mediaPath('assets', 'gate-blackhole.png'))
+        fetch(mediaPath('assets', 'gate-blackhole.mp4'))
             .then(r => r.blob())
-            .then(blob => { gateImage.src = URL.createObjectURL(blob); })
-            .catch(() => { gateImage.src = mediaPath('assets', 'gate-blackhole.png'); });
+            .then(blob => { gateVideo.src = URL.createObjectURL(blob); playGate(); })
+            .catch(() => { gateVideo.src = mediaPath('assets', 'gate-blackhole.mp4'); playGate(); });
+
+        // Pengaman: bila browser menjeda video, putar lagi selama gate aktif.
+        gateVideo.addEventListener('pause', () => { if (gateActive) playGate(); });
+        gateVideo.addEventListener('ended', playGate);
     }
 
     if (ambient) {
@@ -105,7 +120,7 @@ function wireMedia() {
     // Video & gambar tidak boleh merespons sentuhan/klik sama sekali. CSS
     // pointer-events:none sudah menangani ini; hindari preventDefault pada
     // pointerdown karena pada iOS dapat mengganggu gesture & tombol SKIP.
-    [intro, theme, gateImage].forEach(v => {
+    [intro, theme, gateVideo].forEach(v => {
         if (!v) return;
         v.addEventListener('dragstart', e => e.preventDefault());
     });
