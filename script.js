@@ -75,6 +75,17 @@ function wireMedia() {
         playTheme();
     }
 
+    // Gambar blackhole di gate: path dirangkai saat runtime, tanpa interaksi
+    const gateImage = document.querySelector('.gate-blackhole');
+    if (gateImage) {
+        gateImage.draggable = false;
+        // Pakai blob URL agar nama file tidak tampil di markup/DOM
+        fetch(mediaPath('assets', 'gate-blackhole.png'))
+            .then(r => r.blob())
+            .then(blob => { gateImage.src = URL.createObjectURL(blob); })
+            .catch(() => { gateImage.src = mediaPath('assets', 'gate-blackhole.png'); });
+    }
+
     if (ambient) {
         ambient.src = mediaPath('assets', 'interstellar.mp3');
         ambient.loop = true;
@@ -89,12 +100,12 @@ function wireMedia() {
 
     // Media tidak bisa diklik, di-drag, atau dibuka via context menu
     document.addEventListener('contextmenu', e => {
-        if (e.target.closest && e.target.closest('.intro-video, .theme-video')) e.preventDefault();
+        if (e.target.closest && e.target.closest('.intro-video, .theme-video, .gate-blackhole')) e.preventDefault();
     });
-    // Video tidak boleh merespons sentuhan/klik sama sekali. CSS
+    // Video & gambar tidak boleh merespons sentuhan/klik sama sekali. CSS
     // pointer-events:none sudah menangani ini; hindari preventDefault pada
     // pointerdown karena pada iOS dapat mengganggu gesture & tombol SKIP.
-    [intro, theme].forEach(v => {
+    [intro, theme, gateImage].forEach(v => {
         if (!v) return;
         v.addEventListener('dragstart', e => e.preventDefault());
     });
@@ -745,7 +756,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=8').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=9').catch(() => {});
         });
     }
 }

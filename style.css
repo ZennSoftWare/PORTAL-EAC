@@ -196,45 +196,31 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 .gate-visual {
-    position: relative;
-    width: min(74vw, 300px);
-    height: min(26vw, 100px);
-    perspective: 1200px;
-    filter: drop-shadow(0 0 24px rgba(167, 139, 250, .20)) drop-shadow(0 0 54px rgba(240, 184, 102, .10));
+    display: block;
+    width: min(84vw, 340px);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    filter: drop-shadow(0 0 24px rgba(167, 139, 250, .18)) drop-shadow(0 0 52px rgba(240, 184, 102, .10));
 }
-.gate-disk {
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 100%;
-    aspect-ratio: 1;
-    transform-style: preserve-3d;
-    animation: gate-disk-spin 14s linear infinite;
-}
-.gate-disk img { display: block; width: 100%; height: 100%; }
-@keyframes gate-disk-spin {
-    from { transform: translate(-50%, -50%) rotateX(80deg) rotateZ(0deg); }
-    to   { transform: translate(-50%, -50%) rotateX(80deg) rotateZ(360deg); }
-}
-.gate-core {
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 27%;
-    aspect-ratio: 260 / 350;
-    transform: translate(-50%, -50%);
-    z-index: 2;
+.gate-blackhole {
+    display: block;
+    width: 100%; height: auto;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
 .gate-title {
     font-family: 'Orbitron', sans-serif;
     font-size: 11px; font-weight: 700;
     letter-spacing: 2.6px;
     text-align: center;
-    margin-top: 4px;
+    margin-top: 6px;
 }
 @media (max-width: 640px) {
     .gate-title { font-size: 9.5px; letter-spacing: 1.8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .gate-disk { animation: none; }
 }
 
 /* ============================================================
