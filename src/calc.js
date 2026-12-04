@@ -1,19 +1,61 @@
 /* LOGIKA SISTEM LENGKAP */
 
-// A. LOADING
+// A. LOADING — video pembuka (sama dengan portal lain, bukan penutup)
 window.addEventListener('DOMContentLoaded', () => {
-    let p = 0; const f = document.querySelector('.progress-fill');
-    const l = setInterval(() => {
-        p += Math.random() * 25; f.style.width = p + '%';
-        if (p >= 100) {
-            clearInterval(l);
-            setTimeout(() => {
-                document.getElementById('loader').classList.add('hidden');
-                document.getElementById('app').classList.remove('hidden');
-                switchTab('calc', document.querySelector('.nav-item'));
-            }, 500);
-        }
-    }, 150);
+    const loader = document.getElementById('loader');
+    const app = document.getElementById('app');
+    const showApp = () => {
+        if (loader) loader.classList.add('hidden');
+        if (app) app.classList.remove('hidden');
+        switchTab('calc', document.querySelector('.nav-item'));
+    };
+
+    // Transisi utama sudah memutar video sampai akhir → jangan putar ulang.
+    let alreadyLoaded = false;
+    try {
+        const t = Number(sessionStorage.getItem('eac-route-loading-done'));
+        alreadyLoaded = !!t && (Date.now() - t < 15000);
+        sessionStorage.removeItem('eac-route-loading-done');
+    } catch (e) { /* storage pribadi bisa diblokir */ }
+    if (alreadyLoaded) { showApp(); return; }
+
+    const v = document.getElementById('routeVideo');
+    if (!v) { window.setTimeout(showApp, 560); return; }
+    v.muted = true;
+    v.loop = false;
+    v.playsInline = true;
+    v.disablePictureInPicture = true;
+    v.draggable = false;
+    document.addEventListener('contextmenu', e => {
+        if (e.target.closest && e.target.closest('.route-video')) e.preventDefault();
+    });
+    v.addEventListener('dragstart', e => e.preventDefault());
+
+    let done = false;
+    const finish = () => { if (done) return; done = true; showApp(); };
+    const start = () => {
+        try { v.currentTime = 0; } catch (e) {}
+        const p = v.play();
+        if (p && typeof p.catch === 'function') p.catch(() => window.setTimeout(finish, 800));
+    };
+
+    // Buka portal HANYA setelah video selesai, dengan pengaman di luar durasi.
+    v.addEventListener('ended', finish, { once: true });
+    v.addEventListener('error', () => window.setTimeout(finish, 600), { once: true });
+    const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 5.866667;
+    window.setTimeout(finish, dur * 1000 + 2500);
+    v.addEventListener('loadedmetadata', () => {
+        if (v.videoWidth && v.videoHeight) v.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight;
+    });
+
+    fetch('../assets/loadingScreen/loadingScreen.mp4')
+        .then(r => r.blob())
+        .then(b => { v.src = URL.createObjectURL(b); })
+        .catch(() => { v.src = '../assets/loadingScreen/loadingScreen.mp4'; })
+        .then(() => {
+            if (v.readyState >= 2) start();
+            else v.addEventListener('loadeddata', start, { once: true });
+        });
 });
 
 // B. TAB NAVIGATION

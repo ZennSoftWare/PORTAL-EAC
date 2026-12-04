@@ -9,14 +9,9 @@
 <body>
 
     <div id="loader" class="loader-container">
-        <div class="astro-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#00f2ff" stroke-width="1.5">
-                <circle cx="12" cy="12" r="9" stroke-dasharray="40 10" />
-                <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
-            </svg>
-        </div>
-        <div class="progress-bar"><div class="progress-fill"></div></div>
-        <p>Membuka sistem ilmiah...</p>
+        <video id="routeVideo" class="route-video" muted playsinline webkit-playsinline
+               preload="auto" disableremoteplayback disablepictureinpicture
+               controlslist="nodownload noremoteplayback nofullscreen"></video>
     </div>
 
     <main id="app" class="hidden">
