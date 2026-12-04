@@ -33,10 +33,23 @@ window.addEventListener('DOMContentLoaded', () => {
 
     let done = false;
     const finish = () => { if (done) return; done = true; showApp(); };
+    const label = document.getElementById('routeText');
+    if (label) label.textContent = 'MEMUAT PORTAL...';
+    let playTries = 0;
     const start = () => {
         try { v.currentTime = 0; } catch (e) {}
         const p = v.play();
-        if (p && typeof p.catch === 'function') p.catch(() => window.setTimeout(finish, 800));
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+                playTries++;
+                if (playTries < 3) {
+                    v.muted = true;
+                    window.setTimeout(start, 160);
+                } else {
+                    window.setTimeout(finish, 500);
+                }
+            });
+        }
     };
 
     // Buka portal HANYA setelah video selesai, dengan pengaman di luar durasi.
