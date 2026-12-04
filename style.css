@@ -177,8 +177,8 @@ body {
     justify-content: center;
     /* Latar sedikit dihitamkan agar menyatu dengan tema video blackhole. */
     background:
-        radial-gradient(circle at 50% 45%, rgba(72, 56, 140, .10), transparent 55%),
-        radial-gradient(circle at 50% 50%, #05060c 0%, #010204 74%);
+        radial-gradient(circle at 50% 45%, rgba(60, 46, 120, .06), transparent 55%),
+        radial-gradient(circle at 50% 50%, #030408 0%, #000000 72%);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
 }
@@ -187,7 +187,7 @@ body {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, .22);
+    background: rgba(0, 0, 0, .12);
     pointer-events: none;
 }
 .intro-gate.show { display: flex; }
@@ -200,7 +200,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
     padding: 30px;
     cursor: pointer;
     touch-action: manipulation;
@@ -210,14 +210,13 @@ body {
     display: block;
     /* Posisi & tempat mengikuti gambar lama; video portrait dipangkas
        tepat di tengah agar blackhole tampil penuh sesuai screenshot. */
-    width: min(84vw, 340px);
+    width: min(70vw, 280px);
     aspect-ratio: 17 / 12;
     overflow: hidden;
     pointer-events: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
-    filter: drop-shadow(0 0 24px rgba(167, 139, 250, .18)) drop-shadow(0 0 52px rgba(240, 184, 102, .10));
 }
 .gate-blackhole {
     display: block;
@@ -225,6 +224,8 @@ body {
     height: 100%;
     object-fit: cover;
     object-position: center center;
+    /* Hitam murni melebur dengan latar; bulat hole tetap terlihat. */
+    mix-blend-mode: screen;
     /* Gerbang murni: tanpa kontrol, tanpa interaksi, tanpa nama file. */
     pointer-events: none;
     user-select: none;
@@ -236,7 +237,7 @@ body {
     font-size: 11px; font-weight: 700;
     letter-spacing: 2.6px;
     text-align: center;
-    margin-top: 6px;
+    margin-top: 0;
 }
 @media (max-width: 640px) {
     .gate-title { font-size: 9.5px; letter-spacing: 1.8px; }

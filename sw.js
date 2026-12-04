@@ -3,7 +3,7 @@
    Version di-bump setiap kali aset statis berubah.
    ============================================================ */
 
-const CACHE_VERSION = 'portal-eac-v10';
+const CACHE_VERSION = 'portal-eac-v11';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const MEDIA_CACHE = CACHE_VERSION + '-media';
 
