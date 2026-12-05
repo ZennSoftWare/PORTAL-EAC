@@ -630,7 +630,7 @@ function loadNasaData() {
 
 /* ── Navigasi dengan loading roket (pembuka saja, bukan penutup) ── */
 let routeNavigationActive = false;
-const LOADING_MS = 11000;
+const LOADING_MS = 7500;
 
 function goto(url, target) {
     playSfx();
@@ -791,7 +791,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=15').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=16').catch(() => {});
         });
     }
 }

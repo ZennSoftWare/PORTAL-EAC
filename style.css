@@ -52,8 +52,8 @@ body {
     position: fixed;
     top: 0; left: 0;
     width: 100%;
-    height: 100vh;
-    height: 100svh;              /* stabil saat address bar mobile muncul/hilang */
+    height: 100vh;               /* fallback untuk browser lama */
+    height: 100dvh;              /* mengikuti viewport saat toolbar Chrome menyusut/muncul */
     z-index: -1;
     overflow: hidden;
     background: #06070d;

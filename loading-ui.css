@@ -1,9 +1,6 @@
 /* ============================================================
    LOADING UI — roket + progress + status
    Roket: animasi dari animasiLoadingScreen.txt
-   Progress dots: From Uiverse.io by mobinkakei
-   https://uiverse.io/mobinkakei/grumpy-turtle-41
-   MIT License, Copyright (c) mobinkakei (Mobeen)
    ============================================================ */
 
 .route-stage {
@@ -11,7 +8,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 14px;
     padding: 12px;
     width: 100%;
 }
@@ -118,54 +115,6 @@
     background: linear-gradient(90deg, #ff3d00, #ffdf00, #00f2ff);
     box-shadow: 0 0 12px rgba(255, 61, 0, .5);
 }
-
-/* ── Progress dots (Uiverse.io) ─────────────────────────── */
-.route-dots {
-    width: 200px;
-    height: 66px;
-    position: relative;
-    z-index: 1;
-    transform: scale(.62);
-    transform-origin: center center;
-    margin: -22px 0;
-}
-.route-dots .eac-dot {
-    width: 20px;
-    height: 20px;
-    position: absolute;
-    border-radius: 50%;
-    background-color: #fff;
-    left: 15%;
-    transform-origin: 50%;
-    animation: eac-dot-bounce .5s alternate infinite ease;
-}
-@keyframes eac-dot-bounce {
-    0% { top: 60px; height: 5px; border-radius: 50px 50px 25px 25px; transform: scaleX(1.7); }
-    40% { height: 20px; border-radius: 50%; transform: scaleX(1); }
-    100% { top: 0%; }
-}
-.route-dots .eac-dot:nth-child(2) { left: 45%; animation-delay: .2s; }
-.route-dots .eac-dot:nth-child(3) { left: auto; right: 15%; animation-delay: .3s; }
-.route-dots .eac-shadow {
-    width: 20px;
-    height: 4px;
-    border-radius: 50%;
-    background-color: rgba(0, 0, 0, .9);
-    position: absolute;
-    top: 62px;
-    transform-origin: 50%;
-    z-index: -1;
-    left: 15%;
-    filter: blur(1px);
-    animation: eac-dot-shadow .5s alternate infinite ease;
-}
-@keyframes eac-dot-shadow {
-    0% { transform: scaleX(1.5); }
-    40% { transform: scaleX(1); opacity: .7; }
-    100% { transform: scaleX(.2); opacity: .4; }
-}
-.route-dots .eac-shadow:nth-child(5) { left: 45%; animation-delay: .2s; }
-.route-dots .eac-shadow:nth-child(6) { left: auto; right: 15%; animation-delay: .3s; }
 
 /* ── Status teks ─────────────────────────────────────────── */
 .route-text {
