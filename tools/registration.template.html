@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PORTAL EAC — REGISTRASI DIVISI {D}</title>
+    <link rel="icon" type="image/jpeg" href="../../assets/favicon-eac.jpg">
+    <link rel="stylesheet" href="registration-ui.css?v=18">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body data-divisi="{D}" data-db="{DB}" data-wa="{WA}">
+    <canvas id="starfield" aria-hidden="true"></canvas>
+
+    <div class="reg-shell">
+        <header class="reg-header" data-assemble>
+            <div class="brand-lockup">
+                <img class="brand-logo" src="../../assets/favicon-eac.jpg" alt="Logo EAC">
+                <div class="brand-text"><strong>EAC</strong><span>Edukasi Astronomi Creator</span></div>
+            </div>
+            <div class="division-badge">PENDAFTARAN DIVISI {D}</div>
+        </header>
+
+        <div class="back-wrap" data-assemble>
+            <button class="back-btn" id="back-btn" type="button">← back</button>
+        </div>
+
+        <section class="hero">
+            <div data-assemble><h1 class="hero-title">DIVISI {D}</h1></div>
+            <div data-assemble><p class="hero-sub">PENDAFTARAN RESMI ANGGOTA KOMUNITAS EAC BAGIAN {D}</p></div>
+            <div data-assemble><button class="daftar-btn" id="btn-daftar" type="button">DAFTAR ↓</button></div>
+        </section>
+
+        <section class="glass" id="form-section" data-assemble data-reveal data-reveal-group>
+            <p class="section-head" data-reveal-item>FORMULIR PENDAFTARAN</p>
+            <form id="reg-form">
+                <div class="field" data-reveal-item><label for="in-nama">Nama lengkap:</label><input id="in-nama" type="text" placeholder="Nama lengkap" autocomplete="name"></div>
+                <div class="field" data-reveal-item><label for="in-umur">Umur:</label><input id="in-umur" type="number" min="1" max="120" placeholder="Umur"></div>
+                <div class="field" data-reveal-item><label for="in-status">Status:</label><select id="in-status"><option>Pelajar</option><option>Mahasiswa</option><option>Umum</option><option>lainnya</option></select></div>
+                <div class="field" data-reveal-item><label for="in-tiktok">Nama akun Tiktok:</label><input id="in-tiktok" type="text" placeholder="tiktok.com/@username"></div>
+                <div class="field" data-reveal-item><label for="in-alasan">Alasan bergabung:</label><textarea id="in-alasan" rows="3" placeholder="Tulis alasan..."></textarea></div>
+                <div class="field" data-reveal-item><label for="in-profile">Upload profil (opsional):</label><input id="in-profile" type="file" accept="image/*"></div>
+                <button class="btn" type="submit" data-reveal-item>SUBMIT PENDAFTARAN</button>
+            </form>
+            <div class="reg-loader" id="reg-loader" aria-hidden="true">
+                <div class="wrapper">
+                    <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+                    <div class="shadow"></div><div class="shadow"></div><div class="shadow"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass db-box" data-assemble data-reveal>
+            <p class="section-head">DATABASE AKTIVITAS</p>
+            <table class="db-table">
+                <thead><tr><th>ANGGOTA</th><th>STATUS</th></tr></thead>
+                <tbody id="db-list"></tbody>
+            </table>
+        </section>
+
+        <section id="success-section">
+            <div class="back-wrap" data-assemble><button class="back-btn" id="success-back" type="button">← back</button></div>
+            <svg class="success-mark" data-assemble viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <h2 class="success-title" data-assemble>PENDAFTARAN BERHASIL DISIMPAN</h2>
+            <div class="glass" data-assemble>
+                <div class="card-frame"><canvas id="id-card" width="1200" height="675"></canvas></div>
+                <div class="btn-row">
+                    <button class="btn" id="btn-preview" type="button">PREVIEW LENGKAP</button>
+                    <button class="btn" id="btn-download" type="button">DOWNLOAD KARTU</button>
+                    <button class="btn green" id="btn-join" type="button">JOIN GRUP</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="reg-modal" id="preview-modal">
+        <button class="modal-close" id="preview-close" type="button" aria-label="Tutup preview">×</button>
+        <img id="preview-img" alt="Preview kartu identitas">
+    </div>
+
+    <script>
+        firebase.initializeApp({{ databaseURL: "{DB}" }});
+        window.EAC_DB = firebase.database();
+    </script>
+    <script src="registration-engine.js?v=18"></script>
+</body>
+</html>
