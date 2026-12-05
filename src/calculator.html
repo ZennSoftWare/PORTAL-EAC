@@ -4,15 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Astro-Workstation</title>
-    <link rel="stylesheet" href="calc.css">
+    <link rel="stylesheet" href="calc.css?v=14">
+    <link rel="stylesheet" href="../loading-ui.css?v=14">
 </head>
 <body>
 
     <div id="loader" class="loader-container">
-        <video id="routeVideo" class="route-video" muted playsinline webkit-playsinline
-               preload="auto" disableremoteplayback disablepictureinpicture
-               controlslist="nodownload noremoteplayback nofullscreen"></video>
-        <div class="route-text" id="routeText">MEMUAT PORTAL...</div>
+        <div class="route-stage">
+            <span class="loader" aria-hidden="true"></span>
+            <div class="route-progress" aria-hidden="true">
+                <div class="route-progress-fill" id="routeProgressFill"></div>
+            </div>
+            <div class="route-dots" aria-hidden="true">
+                <span class="eac-dot"></span><span class="eac-dot"></span><span class="eac-dot"></span>
+                <span class="eac-shadow"></span><span class="eac-shadow"></span><span class="eac-shadow"></span>
+            </div>
+            <div class="route-text" id="routeText">SEDANG MEMPROSES CAKRAWALA</div>
+        </div>
     </div>
 
     <main id="app" class="hidden">

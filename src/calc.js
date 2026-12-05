@@ -1,6 +1,8 @@
 /* LOGIKA SISTEM LENGKAP */
 
-// A. LOADING — video pembuka (sama dengan portal lain, bukan penutup)
+// A. LOADING — animasi roket pembuka (sama dengan portal lain, bukan penutup)
+const LOADING_MS = 2600;
+
 window.addEventListener('DOMContentLoaded', () => {
     const loader = document.getElementById('loader');
     const app = document.getElementById('app');
@@ -10,7 +12,7 @@ window.addEventListener('DOMContentLoaded', () => {
         switchTab('calc', document.querySelector('.nav-item'));
     };
 
-    // Transisi utama sudah memutar video sampai akhir → jangan putar ulang.
+    // Transisi utama sudah menampilkan loading → jangan ulangi.
     let alreadyLoaded = false;
     try {
         const t = Number(sessionStorage.getItem('eac-route-loading-done'));
@@ -19,56 +21,34 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (e) { /* storage pribadi bisa diblokir */ }
     if (alreadyLoaded) { showApp(); return; }
 
-    const v = document.getElementById('routeVideo');
-    if (!v) { window.setTimeout(showApp, 560); return; }
-    v.muted = true;
-    v.loop = false;
-    v.playsInline = true;
-    v.disablePictureInPicture = true;
-    v.draggable = false;
-    document.addEventListener('contextmenu', e => {
-        if (e.target.closest && e.target.closest('.route-video')) e.preventDefault();
-    });
-    v.addEventListener('dragstart', e => e.preventDefault());
+    const text = document.getElementById('routeText');
+    const fill = document.getElementById('routeProgressFill');
+    if (text) text.textContent = 'SEDANG MEMPROSES CAKRAWALA';
+    if (fill) fill.style.width = '0%';
 
     let done = false;
-    const finish = () => { if (done) return; done = true; showApp(); };
-    const label = document.getElementById('routeText');
-    if (label) label.textContent = 'MEMUAT PORTAL...';
-    let playTries = 0;
-    const start = () => {
-        try { v.currentTime = 0; } catch (e) {}
-        const p = v.play();
-        if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-                playTries++;
-                if (playTries < 3) {
-                    v.muted = true;
-                    window.setTimeout(start, 160);
-                } else {
-                    window.setTimeout(finish, 500);
-                }
-            });
-        }
+    const finish = () => {
+        if (done) return;
+        done = true;
+        if (fill) fill.style.width = '100%';
+        if (text) text.textContent = 'CAKRAWALA DITERIMA';
+        window.setTimeout(showApp, 300);
     };
 
-    // Buka portal HANYA setelah video selesai, dengan pengaman di luar durasi.
-    v.addEventListener('ended', finish, { once: true });
-    v.addEventListener('error', () => window.setTimeout(finish, 600), { once: true });
-    const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 5.866667;
-    window.setTimeout(finish, dur * 1000 + 2500);
-    v.addEventListener('loadedmetadata', () => {
-        if (v.videoWidth && v.videoHeight) v.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight;
-    });
+    const started = (window.performance && performance.now) ? performance.now() : Date.now();
+    const tick = (now) => {
+        if (done) return;
+        const t = (window.performance && performance.now) ? now : Date.now();
+        const p = Math.min(1, Math.max(0, (t - started) / LOADING_MS));
+        if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
+        if (p >= 1) { finish(); return; }
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick);
+        else window.setTimeout(() => tick((window.performance && performance.now) ? performance.now() : Date.now()), 50);
+    };
 
-    fetch('../assets/loadingScreen/loadingScreen.mp4')
-        .then(r => r.blob())
-        .then(b => { v.src = URL.createObjectURL(b); })
-        .catch(() => { v.src = '../assets/loadingScreen/loadingScreen.mp4'; })
-        .then(() => {
-            if (v.readyState >= 2) start();
-            else v.addEventListener('loadeddata', start, { once: true });
-        });
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick);
+    else window.setTimeout(() => tick(started), 50);
+    window.setTimeout(finish, LOADING_MS + 1200);
 });
 
 // B. TAB NAVIGATION
