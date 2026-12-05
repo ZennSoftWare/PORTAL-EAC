@@ -1,7 +1,7 @@
 /* LOGIKA SISTEM LENGKAP */
 
 // A. LOADING — animasi roket pembuka (sama dengan portal lain, bukan penutup)
-const LOADING_MS = 11000;
+const LOADING_MS = 7500;
 
 window.addEventListener('DOMContentLoaded', () => {
     const loader = document.getElementById('loader');
