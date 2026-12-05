@@ -39,7 +39,7 @@ function init() {
 function cacheElements() {
     const ids = [
         'introScreen', 'introVideo', 'skipIntro', 'introGate', 'gateStart', 'themeVideo',
-        'routeVideo',
+        'routeProgressFill',
         'portal-content', 'routeOverlay', 'routeText', 'notifStack',
         'audio-sfx', 'audio-ambient', 'eac-time', 'ping-val', 'ping-icon',
         'nasa-data', 'portalSearch', 'fabWrapper', 'toggle-sfx',
@@ -102,31 +102,6 @@ function wireMedia() {
         gateVideo.addEventListener('ended', playGate);
     }
 
-    // Video loading pembuka portal: path dirangkai saat runtime, tanpa kontrol
-    // & tanpa nama file. Dipakai oleh goto() untuk semua portal.
-    const routeVideo = els.routeVideo;
-    if (routeVideo) {
-        routeVideo.muted = true;
-        routeVideo.loop = false;
-        routeVideo.playsInline = true;
-        routeVideo.disablePictureInPicture = true;
-        routeVideo.draggable = false;
-        fetch(mediaPath('assets', 'loadingScreen', 'loadingScreen.mp4'))
-            .then(r => r.blob())
-            .then(blob => {
-                routeVideo.src = URL.createObjectURL(blob);
-                return blob;
-            })
-            .catch(() => { routeVideo.src = mediaPath('assets', 'loadingScreen', 'loadingScreen.mp4'); });
-
-        // Master sudah 9:16 (frame 16:9 asli diberi padding, tidak diregang).
-        routeVideo.addEventListener('loadedmetadata', () => {
-            if (routeVideo.videoWidth && routeVideo.videoHeight) {
-                routeVideo.style.aspectRatio = routeVideo.videoWidth + ' / ' + routeVideo.videoHeight;
-            }
-        });
-    }
-
     if (ambient) {
         ambient.src = mediaPath('assets', 'interstellar.mp3');
         ambient.loop = true;
@@ -141,12 +116,12 @@ function wireMedia() {
 
     // Media tidak bisa diklik, di-drag, atau dibuka via context menu
     document.addEventListener('contextmenu', e => {
-        if (e.target.closest && e.target.closest('.intro-video, .theme-video, .gate-blackhole, .route-video')) e.preventDefault();
+        if (e.target.closest && e.target.closest('.intro-video, .theme-video, .gate-blackhole')) e.preventDefault();
     });
     // Video & gambar tidak boleh merespons sentuhan/klik sama sekali. CSS
     // pointer-events:none sudah menangani ini; hindari preventDefault pada
     // pointerdown karena pada iOS dapat mengganggu gesture & tombol SKIP.
-    [intro, theme, gateVideo, routeVideo].forEach(v => {
+    [intro, theme, gateVideo].forEach(v => {
         if (!v) return;
         v.addEventListener('dragstart', e => e.preventDefault());
     });
@@ -492,7 +467,9 @@ function initScrollReveal() {
     const flush = () => {
         ticking = false;
         const dir = direction;
-        const limit = window.innerHeight * 0.94;
+        // Seluruh viewport dihitung sebagai terlihat. Threshold 94% dulu
+        // membuat footer/elemen di pinggir bawah mendadak hilang saat scroll.
+        const limit = window.innerHeight + 4;
 
         targets.forEach(el => {
             if (el.style.display === 'none') return;
@@ -668,8 +645,9 @@ function loadNasaData() {
         });
 }
 
-/* ── Navigasi dengan video loading (pembuka saja, bukan penutup) ── */
+/* ── Navigasi dengan loading roket (pembuka saja, bukan penutup) ── */
 let routeNavigationActive = false;
+const LOADING_MS = 2600;
 
 function goto(url, target) {
     playSfx();
@@ -679,54 +657,38 @@ function goto(url, target) {
 
     routeNavigationActive = true;
     const text = els.routeText;
-    if (text) text.textContent = 'MEMUAT ' + String(target || 'PORTAL').toUpperCase();
+    const fill = els.routeProgressFill;
+    if (text) text.textContent = 'SEDANG MEMPROSES CAKRAWALA';
+    if (fill) fill.style.width = '0%';
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
 
-    let navigated = false;
+    let done = false;
     const finish = () => {
-        if (navigated) return;
-        navigated = true;
-        // Penanda untuk portal tujuan agar tidak memutar loading dua kali.
+        if (done) return;
+        done = true;
+        if (fill) fill.style.width = '100%';
+        if (text) text.textContent = 'CAKRAWALA DITERIMA';
+        // Penanda untuk portal tujuan agar tidak mengulang loading.
         try { sessionStorage.setItem('eac-route-loading-done', String(Date.now())); }
         catch (err) { /* storage pribadi bisa diblokir */ }
-        window.location.href = url;
+        window.setTimeout(() => { window.location.href = url; }, 520);
     };
 
-    const video = els.routeVideo;
-    if (!video) { window.setTimeout(finish, 560); return; }
-
-    let playTries = 0;
-    const start = () => {
-        try { video.currentTime = 0; } catch (err) {}
-        const p = video.play();
-        if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-                playTries++;
-                if (playTries < 3) {
-                    video.muted = true;
-                    window.setTimeout(start, 160);
-                } else {
-                    // Video benar-benar gagal: lanjut agar tidak menggantung.
-                    window.setTimeout(finish, 500);
-                }
-            });
-        }
+    const started = (window.performance && performance.now) ? performance.now() : Date.now();
+    const tick = (now) => {
+        if (done) return;
+        const t = (window.performance && performance.now) ? now : Date.now();
+        const p = clamp((t - started) / LOADING_MS, 0, 1);
+        if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
+        if (p >= 1) { finish(); return; }
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick);
+        else window.setTimeout(() => tick((window.performance && performance.now) ? performance.now() : Date.now()), 50);
     };
 
-    // Navigasi HANYA setelah video mencapai akhir, bukan dipotong.
-    video.addEventListener('ended', finish, { once: true });
-    video.addEventListener('error', () => window.setTimeout(finish, 600), { once: true });
-
-    // Pengaman: memberi tambahan di luar durasi asli, jadi tidak memotong video.
-    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5.866667;
-    window.setTimeout(finish, dur * 1000 + 2500);
-
-    // Langsung coba putar; ulangi saat data siap bila sempat tertahan.
-    start();
-    ['loadeddata', 'canplay'].forEach(evt => {
-        video.addEventListener(evt, () => { if (video.paused) start(); }, { once: true });
-    });
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick);
+    else window.setTimeout(() => tick(started), 50);
+    window.setTimeout(finish, LOADING_MS + 1200);    // pengaman bila rAF tidak firing
 }
 
 /* ── Modal ─────────────────────────────────────────────────── */
@@ -846,7 +808,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=13').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=14').catch(() => {});
         });
     }
 }

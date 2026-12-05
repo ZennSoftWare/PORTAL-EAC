@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#080910">
     <meta name="google-site-verification" content="rWKlgv6IV-AngIYqjxa7bGNA4gVki79enDYFKdBBI7M" />
     <title>PORTAL EAC</title>
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="loading-ui.css?v=14">
 
     <!-- ===================== PENAMBAHAN SEO & META DATA ===================== -->
     <link rel="icon" type="image/jpeg" href="assets/favicon-eac.jpg">
@@ -156,11 +157,17 @@
 
     <!-- ===================== ROUTE TRANSITION (NAVIGASI CEPAT) ===================== -->
     <div id="routeOverlay" class="route-overlay" aria-hidden="true">
-        <video id="routeVideo" class="route-video" muted playsinline webkit-playsinline
-               preload="auto" disableremoteplayback disablepictureinpicture
-               controlslist="nodownload noremoteplayback nofullscreen"></video>
-        <div class="route-spinner" hidden></div>
-        <div class="route-text" id="routeText">MEMUAT PORTAL...</div>
+        <div class="route-stage">
+            <span class="loader" aria-hidden="true"></span>
+            <div class="route-progress" aria-hidden="true">
+                <div class="route-progress-fill" id="routeProgressFill"></div>
+            </div>
+            <div class="route-dots" aria-hidden="true">
+                <span class="eac-dot"></span><span class="eac-dot"></span><span class="eac-dot"></span>
+                <span class="eac-shadow"></span><span class="eac-shadow"></span><span class="eac-shadow"></span>
+            </div>
+            <div class="route-text" id="routeText">SEDANG MEMPROSES CAKRAWALA</div>
+        </div>
     </div>
 
     <!-- ===================== PORTAL CONTENT ===================== -->
@@ -303,7 +310,7 @@
             </div>
         </div>
 
-        <div class="footer" data-reveal>SISTEM TERKENDALI AMAN | EAC PUSAT INFORMASI</div>
+        <div class="footer">SISTEM TERKENDALI AMAN | EAC PUSAT INFORMASI</div>
     </div>
 
     <!-- ===================== MODAL PENGATURAN ===================== -->
