@@ -2,383 +2,86 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EAC Registration 2</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PORTAL EAC — REGISTRASI DIVISI 2</title>
+    <link rel="icon" type="image/jpeg" href="../../assets/favicon-eac.jpg">
+    <link rel="stylesheet" href="registration-ui.css?v=18">
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap');
-
-        :root {
-            --bg-body: #010103; --bg-card-form: #0d0d1a; --accent-purple: #9b51e0;
-            --accent-cyan: #00e5ff; --label-red: #ff0000; --input-bg: #151525;
-            --btn-grad: linear-gradient(90deg, #38bdf8 0%, #a855f7 100%);
-        }
-
-        body { background-color: var(--bg-body); color: #ffffff; font-family: 'Rajdhani', sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; padding: 40px 15px; }
-
-        /* LOGO UTAMA & EFEK GLITCH */
-        .glitch-wrapper { 
-            position: relative; 
-            width: 100%; 
-            max-width: 420px; 
-            height: 180px; 
-            display: flex; justify-content: center; align-items: center; 
-            margin-top: 10px;
-            margin-bottom: -40px; 
-            z-index: 1; 
-            clip-path: inset(0px 0px 45px 0px); 
-        }
-
-        .img-glitch {
-            width: 100%; height: 100%;
-            background: url('https://www.image2url.com/r2/default/images/1777723093994-a71626ff-e318-49ba-aa5c-24cf136f7524.jpg') center/contain no-repeat;
-            position: relative;
-            mix-blend-mode: screen; 
-        }
-
-        .img-glitch::before, .img-glitch::after {
-            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: inherit; mix-blend-mode: screen;
-            opacity: 0; 
-        }
-
-        .img-glitch::before { animation: glitch-anim-1 4s infinite linear; }
-        .img-glitch::after { animation: glitch-anim-2 4s infinite linear; }
-
-        @keyframes glitch-anim-1 {
-            0% { opacity: 1; clip-path: inset(20% 0 80% 0); transform: translate(-2px, 1px); filter: hue-rotate(90deg); }
-            2% { opacity: 1; clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); filter: hue-rotate(0deg); }
-            4% { opacity: 1; clip-path: inset(40% 0 50% 0); transform: translate(-2px, 0px); }
-            6% { opacity: 1; clip-path: inset(80% 0 5% 0); transform: translate(2px, 0px); filter: invert(0.8); }
-            8% { opacity: 1; clip-path: inset(10% 0 70% 0); transform: translate(-1px, 1px); filter: invert(0); }
-            10% { opacity: 1; clip-path: inset(30% 0 20% 0); transform: translate(2px, -1px); }
-            10.1% { opacity: 0; transform: translate(0); clip-path: inset(0); filter: none; } 
-            100% { opacity: 0; transform: translate(0); clip-path: inset(0); filter: none; } 
-        }
-
-        @keyframes glitch-anim-2 {
-            0% { opacity: 1; clip-path: inset(10% 0 60% 0); transform: translate(2px, -1px); }
-            2% { opacity: 1; clip-path: inset(30% 0 20% 0); transform: translate(-2px, 1px); }
-            4% { opacity: 1; clip-path: inset(70% 0 10% 0); transform: translate(2px, 0px); filter: hue-rotate(-90deg); }
-            6% { opacity: 1; clip-path: inset(20% 0 50% 0); transform: translate(-2px, 0px); filter: hue-rotate(0deg); }
-            8% { opacity: 1; clip-path: inset(50% 0 30% 0); transform: translate(1px, 1px); }
-            10% { opacity: 1; clip-path: inset(5% 0 80% 0); transform: translate(-1px, -1px); }
-            10.1% { opacity: 0; transform: translate(0); clip-path: inset(0); filter: none; } 
-            100% { opacity: 0; transform: translate(0); clip-path: inset(0); filter: none; } 
-        }
-
-        .main-title { font-family: 'Orbitron', sans-serif; font-size: 26px; margin-bottom: 5px; position: relative; z-index: 10; }
-        .main-title span { color: #a855f7; text-shadow: 0 0 15px #a855f7; }
-        .desc-title { color: #e67e22; font-size: 11px; letter-spacing: 2px; font-weight: bold; margin-bottom: 30px; text-transform: uppercase; position: relative; z-index: 10; }
-
-        /* FORM & INPUT */
-        .form-container { background: var(--bg-card-form); width: 100%; max-width: 380px; border-radius: 20px; padding: 25px; box-shadow: 0 0 30px rgba(0,0,0,0.5); box-sizing: border-box; position: relative; z-index: 10; }
-        .field { margin-bottom: 15px; }
-        label { display: block; color: var(--label-red); font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
-        input, select, textarea { width: 100%; background: var(--input-bg); border: 1px solid #252535; border-radius: 8px; padding: 12px; color: #ccc; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
-
-        /* TOMBOL UTAMA */
-        .btn-submit { 
-            width: 100%; padding: 16px; border-radius: 8px; 
-            background: rgba(255, 255, 255, 0.04); 
-            color: #ffffff; 
-            border: 2px solid rgba(255, 255, 255, 0.7); 
-            font-family: 'Orbitron', sans-serif; font-weight: bold; 
-            cursor: pointer; margin-top: 10px; transition: 0.3s; 
-            text-transform: uppercase; letter-spacing: 2px;
-            backdrop-filter: blur(4px); 
-        }
-        .btn-submit:hover { 
-            background: rgba(255, 255, 255, 0.15); color: #ffffff; 
-            border-color: #ffffff;
-            box-shadow: 0 0 15px rgba(255,255,255,0.4); 
-        }
-
-        /* TOMBOL SEKUNDER (Preview Kartu) */
-        .btn-generate { width: 100%; padding: 15px; border-radius: 10px; border: 1px solid var(--accent-cyan); background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan); font-family: 'Orbitron', sans-serif; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        .btn-generate:hover { background: var(--accent-cyan); color: #000; box-shadow: 0 0 15px var(--accent-cyan); }
-
-        #loader { display: none; flex-direction: column; align-items: center; margin: 20px 0; }
-        .spin { width: 30px; height: 30px; border: 4px solid #111; border-top: 4px solid var(--accent-purple); border-radius: 50%; animation: spin 0.8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* DATABASE TABLE */
-        .db-box { margin-top: 30px; width: 100%; max-width: 380px; background: #0d0d1a; padding: 20px; border-radius: 15px; box-sizing: border-box; }
-        .table-wrapper { max-height: 720px; overflow-y: auto; margin-top: 10px; padding-right: 5px; }
-        .table-wrapper::-webkit-scrollbar { width: 4px; }
-        .table-wrapper::-webkit-scrollbar-track { background: #151525; border-radius: 10px; }
-        .table-wrapper::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 10px; }
-
-        table { width: 100%; color: #fff; font-size: 14px; text-align: left; border-collapse: collapse; }
-        th { color: #555; text-transform: uppercase; font-size: 11px; padding-bottom: 10px; position: sticky; top: 0; background: #0d0d1a; z-index: 1; }
-        td { padding: 8px 0; border-bottom: 1px solid #1a1a2e; }
-        .status-terdaftar { color: #22c55e; font-weight: bold; font-size: 12px; }
-
-        /* --- STYLING KARTU BARU --- */
-        #preview-section { display: none; margin-top: 20px; text-align: center; width: 100%; max-width: 380px; }
-
-        #id-card-capture { 
-            position: relative;
-            width: 100%; 
-            background: linear-gradient(145deg, #020813 0%, #081224 100%);
-            border: 1px solid rgba(0, 229, 255, 0.4);
-            border-radius: 8px; 
-            padding: 20px; 
-            box-sizing: border-box; 
-            color: white;
-            margin: 0 auto 20px auto;
-            text-align: left;
-            overflow: hidden;
-            box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.05);
-        }
-
-        .corner { position: absolute; width: 20px; height: 20px; border-color: var(--accent-cyan); border-style: solid; }
-        .corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
-        .corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
-        .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
-        .corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
-
-        .card-header-box { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0, 229, 255, 0.2); padding-bottom: 12px; margin-bottom: 15px; }
-
-        .card-logo-mini-img { 
-            height: 28px; 
-            mix-blend-mode: screen; 
-            border-radius: 4px;
-            filter: drop-shadow(0 0 2px rgba(255,255,255,0.3));
-        }
-
-        .card-header-text { flex-grow: 1; margin-left: 10px; }
-        .card-header-text p { margin: 0; font-size: 7px; letter-spacing: 1.5px; color: rgba(255,255,255,0.6); }
-        .card-id-num { font-family: 'Orbitron'; font-size: 14px; color: rgba(255,255,255,0.2); font-weight: bold; }
-
-        .card-name-sec p { font-size: 8px; color: var(--accent-cyan); margin: 0 0 2px 0; letter-spacing: 2px; }
-        .card-name-sec h2 { font-family: 'Orbitron'; font-size: 22px; margin: 0 0 15px 0; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 0 8px rgba(0,229,255,0.4); }
-
-        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-        .info-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px; }
-
-        .info-box span { display: flex; align-items: center; gap: 6px; font-size: 7px; color: var(--accent-cyan); margin-bottom: 5px; letter-spacing: 1px; }
-        .info-box div { font-size: 11px; font-weight: bold; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        .info-box-full { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 10px; margin-bottom: 15px; }
-        .info-box-full span { display: flex; align-items: center; gap: 6px; font-size: 7px; color: var(--accent-cyan); margin-bottom: 6px; letter-spacing: 1px; }
-        .info-box-full div { font-size: 11px; line-height: 1.5; color: #ddd; word-wrap: break-word; }
-
-        .card-footer { display: flex; font-size: 10px; font-family: 'Orbitron'; font-weight: bold; align-items: center; z-index: 2; position: relative; }
-        .watermark-bg { position: absolute; bottom: -10px; right: 0; font-size: 60px; font-family: 'Orbitron'; color: rgba(255,255,255,0.02); font-weight: bold; z-index: 0; pointer-events: none; letter-spacing: -2px; }
-
-        .svg-icon { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .svg-icon-tiktok { width: 11px; height: 11px; fill: currentColor; stroke: none; }
-    </style>
 </head>
-<body>
+<body data-divisi="2" data-db="https://registrasi-2-default-rtdb.asia-southeast1.firebasedatabase.app/" data-wa="https://chat.whatsapp.com/EHnNU3u5QUu2lPznqtyQOJ">
+    <canvas id="starfield" aria-hidden="true"></canvas>
 
-    <div class="glitch-wrapper">
-        <div class="img-glitch"></div>
-    </div>
-
-    <!-- REGISTRASI 2 -->
-    <div class="main-title">EAC <span>REGISTRASI 2</span></div>
-    <div class="desc-title">Education Astronomy Creator</div>
-
-    <div class="form-container" id="form-section">
-        <div class="field"><label>Nama Lengkap</label><input type="text" id="in-nama" placeholder="Nama asli..."></div>
-        <div class="field"><label>Umur</label><input type="number" id="in-umur" placeholder="minimal 12"></div>
-        <div class="field">
-            <label>Status</label>
-            <select id="in-status">
-                <option>lainnya</option><option>Pelajar</option><option>Mahasiswa</option><option>Umum</option>
-            </select>
-        </div>
-        <div class="field"><label>Nama akun Tiktok</label><input type="text" id="in-tiktok" placeholder="tiktok.com/@username"></div>
-        <div class="field"><label>Alasan Bergabung</label><textarea id="in-alasan" rows="2" placeholder="Tulis alasan..."></textarea></div>
-
-        <button class="btn-submit" onclick="generateIDCard()">KIRIM KE SISTEM DATA</button>
-    </div>
-
-    <div id="loader">
-        <div class="spin"></div>
-        <p style="font-family:'Orbitron'; font-size: 10px; margin-top: 10px; color: var(--accent-purple);">MENGHUBUNGKAN SISTEM DATABASE...</p>
-    </div>
-
-    <!-- HASIL KARTU -->
-    <div id="preview-section">
-        <p style="color:var(--accent-cyan); font-weight:bold; margin-bottom: 15px; font-family: 'Orbitron'; font-size: 12px; letter-spacing: 2px;">
-            <svg class="svg-icon" style="display:inline-block; margin-right:5px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            KARTU ID DIGITAL BERHASIL DIBUAT
-        </p>
-
-        <div id="id-card-capture">
-            <div class="corner tl"></div>
-            <div class="corner tr"></div>
-            <div class="corner bl"></div>
-            <div class="corner br"></div>
-
-            <div class="card-header-box">
-                <!-- INI KUNCI FIX-NYA: Ditambahkan wsrv.nl proxy dan crossorigin="anonymous" -->
-                <img class="card-logo-mini-img" src="https://wsrv.nl/?url=https://www.image2url.com/r2/default/images/1777728472815-34397637-77d2-452e-9626-1bdb5d206970.jpg" crossorigin="anonymous" alt="EAC Logo">
-
-                <div class="card-header-text">
-                    <p style="color: #fff;">EDUCATION ASTRONOMY CREATOR</p>
-                    <p>ID ANGGOTA GENERASI 2 // <span id="out-year">2026</span></p>
-                </div>
-                <div class="card-id-num">#<span id="random-id">000</span></div>
+    <div class="reg-shell">
+        <header class="reg-header" data-assemble>
+            <div class="brand-lockup">
+                <img class="brand-logo" src="../../assets/favicon-eac.jpg" alt="Logo EAC">
+                <div class="brand-text"><strong>EAC</strong><span>Edukasi Astronomi Creator</span></div>
             </div>
+            <div class="division-badge">PENDAFTARAN DIVISI 2</div>
+        </header>
 
-            <div class="card-name-sec">
-                <p>NAMA ANGGOTA</p>
-                <h2 id="out-nama">NAMA</h2>
-            </div>
-
-            <div class="card-grid">
-                <div class="info-box">
-                    <span>
-                        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                        TGL DAFTAR
-                    </span>
-                    <div id="out-date">0000-00-00</div>
-                </div>
-                <div class="info-box">
-                    <span>
-                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        UMUR
-                    </span>
-                    <div id="out-umur">X Tahun</div>
-                </div>
-                <div class="info-box">
-                    <span>
-                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        STATUS
-                    </span>
-                    <div id="out-status">PELAJAR</div>
-                </div>
-                <div class="info-box">
-                    <span>
-                        <svg class="svg-icon-tiktok" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"></path></svg>
-                        TIKTOK
-                    </span>
-                    <div id="out-tiktok">@username</div>
-                </div>
-            </div>
-
-            <div class="info-box-full">
-                <span>
-                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                    ALASAN BERGABUNG
-                </span>
-                <div id="out-alasan">Teks alasan...</div>
-            </div>
-
-            <div class="card-footer">
-                <span style="display:flex; align-items:center; gap:5px; color:var(--accent-cyan); letter-spacing: 1px;">
-                    <svg class="svg-icon" style="width:12px; height:12px; color:#22c55e;" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                    STATUS: <strong style="color:#22c55e; text-shadow: 0 0 5px rgba(34,197,94,0.5);">TERVERIFIKASI</strong>
-                </span>
-            </div>
-
-            <div class="watermark-bg">EAC</div>
+        <div class="back-wrap" data-assemble>
+            <button class="back-btn" id="back-btn" type="button">← back</button>
         </div>
 
-        <button class="btn-generate" onclick="downloadAction()">
-            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            DOWNLOAD KARTU PNG
-        </button>
-        <button class="btn-generate" style="background: rgba(34, 197, 94, 0.1); border-color: #22c55e; color: #22c55e;" onclick="window.location.href='https://chat.whatsapp.com/EHnNU3u5QUu2lPznqtyQOJ'">
-            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-            GABUNG KE GRUP
-        </button>
-    </div>
+        <section class="hero">
+            <div data-assemble><h1 class="hero-title">DIVISI 2</h1></div>
+            <div data-assemble><p class="hero-sub">PENDAFTARAN RESMI ANGGOTA KOMUNITAS EAC BAGIAN 2</p></div>
+            <div data-assemble><button class="daftar-btn" id="btn-daftar" type="button">DAFTAR ↓</button></div>
+        </section>
 
-    <div class="db-box">
-        <p style="font-family:'Orbitron'; color:var(--accent-purple); font-size:12px; margin-top:0;">DATABASE AKTIVITAS</p>
-        <div class="table-wrapper">
-            <table>
-                <thead><tr><th>ANGGOTA</th><th>USIA</th><th>STATUS</th></tr></thead>
+        <section class="glass" id="form-section" data-assemble data-reveal data-reveal-group>
+            <p class="section-head" data-reveal-item>FORMULIR PENDAFTARAN</p>
+            <form id="reg-form">
+                <div class="field" data-reveal-item><label for="in-nama">Nama lengkap:</label><input id="in-nama" type="text" placeholder="Nama lengkap" autocomplete="name"></div>
+                <div class="field" data-reveal-item><label for="in-umur">Umur:</label><input id="in-umur" type="number" min="1" max="120" placeholder="Umur"></div>
+                <div class="field" data-reveal-item><label for="in-status">Status:</label><select id="in-status"><option>Pelajar</option><option>Mahasiswa</option><option>Umum</option><option>lainnya</option></select></div>
+                <div class="field" data-reveal-item><label for="in-tiktok">Nama akun Tiktok:</label><input id="in-tiktok" type="text" placeholder="tiktok.com/@username"></div>
+                <div class="field" data-reveal-item><label for="in-alasan">Alasan bergabung:</label><textarea id="in-alasan" rows="3" placeholder="Tulis alasan..."></textarea></div>
+                <div class="field" data-reveal-item><label for="in-profile">Upload profil (opsional):</label><input id="in-profile" type="file" accept="image/*"></div>
+                <button class="btn" type="submit" data-reveal-item>SUBMIT PENDAFTARAN</button>
+            </form>
+            <div class="reg-loader" id="reg-loader" aria-hidden="true">
+                <div class="wrapper">
+                    <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+                    <div class="shadow"></div><div class="shadow"></div><div class="shadow"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="glass db-box" data-assemble data-reveal>
+            <p class="section-head">DATABASE AKTIVITAS</p>
+            <table class="db-table">
+                <thead><tr><th>ANGGOTA</th><th>STATUS</th></tr></thead>
                 <tbody id="db-list"></tbody>
             </table>
-        </div>
+        </section>
+
+        <section id="success-section">
+            <div class="back-wrap" data-assemble><button class="back-btn" id="success-back" type="button">← back</button></div>
+            <svg class="success-mark" data-assemble viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <h2 class="success-title" data-assemble>PENDAFTARAN BERHASIL DISIMPAN</h2>
+            <div class="glass" data-assemble>
+                <div class="card-frame"><canvas id="id-card" width="1200" height="675"></canvas></div>
+                <div class="btn-row">
+                    <button class="btn" id="btn-preview" type="button">PREVIEW LENGKAP</button>
+                    <button class="btn" id="btn-download" type="button">DOWNLOAD KARTU</button>
+                    <button class="btn green" id="btn-join" type="button">JOIN GRUP</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="reg-modal" id="preview-modal">
+        <button class="modal-close" id="preview-close" type="button" aria-label="Tutup preview">×</button>
+        <img id="preview-img" alt="Preview kartu identitas">
     </div>
 
     <script>
-        const firebaseConfig = {
-            databaseURL: "https://registrasi-2-default-rtdb.asia-southeast1.firebasedatabase.app/"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-
-        function escapeHTML(str) {
-            if (!str) return "";
-            return str.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-
-        database.ref('pendaftar').on('value', (snapshot) => {
-            const list = document.getElementById('db-list');
-            list.innerHTML = "";
-            snapshot.forEach((child) => {
-                const val = child.val();
-                const safeNama = escapeHTML(val.nama);
-                const safeUmur = escapeHTML(val.umur);
-                const row = `<tr><td>${safeNama}</td><td>${safeUmur} Thn</td><td class="status-terdaftar">VERIFIED</td></tr>`;
-                list.insertAdjacentHTML('afterbegin', row);
-            });
-        });
-
-        function generateIDCard() {
-            const nama = document.getElementById('in-nama').value.trim();
-            const umur = document.getElementById('in-umur').value.trim();
-            const status = document.getElementById('in-status').value;
-            const tiktok = document.getElementById('in-tiktok').value.trim();
-            const alasan = document.getElementById('in-alasan').value.trim();
-
-            if(!nama || !alasan || !umur) return alert("Isi data dengan lengkap!");
-
-            const nameRegex = /^[A-Za-z\s]+$/;
-            if (!nameRegex.test(nama)) {
-                return alert("Peringatan: Nama hanya boleh mengandung huruf dan spasi!");
-            }
-
-            document.getElementById('form-section').style.display = 'none';
-            document.getElementById('loader').style.display = 'flex';
-
-            database.ref('pendaftar').push({ nama, umur, status, tiktok, alasan }).then(() => {
-                setTimeout(() => {
-                    document.getElementById('loader').style.display = 'none';
-                    document.getElementById('preview-section').style.display = 'block';
-
-                    const today = new Date();
-                    const yyyy = today.getFullYear();
-                    const mm = String(today.getMonth() + 1).padStart(2, '0');
-                    const dd = String(today.getDate()).padStart(2, '0');
-
-                    document.getElementById('out-nama').innerText = nama;
-                    document.getElementById('out-umur').innerText = umur + ' Tahun';
-                    document.getElementById('out-status').innerText = status;
-                    document.getElementById('out-tiktok').innerText = tiktok;
-                    document.getElementById('out-alasan').innerText = alasan;
-                    document.getElementById('out-date').innerText = `${yyyy}-${mm}-${dd}`;
-                    document.getElementById('out-year').innerText = yyyy;
-
-                    document.getElementById('random-id').innerText = String(Math.floor(Math.random() * 999)).padStart(3, '0');
-                }, 1500);
-            });
-        }
-
-        function downloadAction() {
-            // PERBAIKAN PENTING DI SINI: Hapus allowTaint:true yang membatalkan sistem.
-            html2canvas(document.getElementById('id-card-capture'), {
-                scale: 3, 
-                backgroundColor: '#020813',
-                useCORS: true // Cukup gunakan useCORS saja!
-            }).then(canvas => {
-                const a = document.createElement('a');
-                a.download = `EAC_ID_${document.getElementById('out-nama').innerText}.png`;
-                a.href = canvas.toDataURL("image/png");
-                a.click();
-            });
-        }
+        firebase.initializeApp({ databaseURL: "https://registrasi-2-default-rtdb.asia-southeast1.firebasedatabase.app/" });
+        window.EAC_DB = firebase.database();
     </script>
+    <script src="registration-engine.js?v=18"></script>
 </body>
 </html>
