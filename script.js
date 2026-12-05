@@ -791,7 +791,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=16').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=18').catch(() => {});
         });
     }
 }
