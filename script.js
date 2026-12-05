@@ -450,8 +450,6 @@ function initScrollReveal() {
         if (idx > -1) el.style.transitionDelay = (idx % 6) * 70 + 'ms';
     });
 
-    let lastY = window.scrollY;
-    let direction = 1;                 // 1 = ke bawah, -1 = ke atas
     let ticking = false;
     const revealState = new WeakMap(); // hindari style churn tiap frame
 
@@ -462,27 +460,18 @@ function initScrollReveal() {
         el.classList.add(state);
     };
 
-    // Hitung ulang status tiap elemen dari posisi aktual sehingga animasi
-    // benar-benar bidirectional dan bisa diulang mengikuti arah scroll.
+    // Status dihitung murni dari posisi aktual. Tidak ada state "exit"
+    // yang menggeser elemen keluar — itulah yang menyebabkan konten bawah
+    // terasa terangkat dan meninggalkan area hitam saat scroll.
     const flush = () => {
         ticking = false;
-        const dir = direction;
-        // Seluruh viewport dihitung sebagai terlihat. Threshold 94% dulu
-        // membuat footer/elemen di pinggir bawah mendadak hilang saat scroll.
         const limit = window.innerHeight + 4;
 
         targets.forEach(el => {
             if (el.style.display === 'none') return;
             const rect = el.getBoundingClientRect();
             const visible = rect.bottom > 0 && rect.top < limit;
-
-            if (visible) {
-                applyState(el, 'rv-in');
-            } else if (dir >= 0) {
-                applyState(el, rect.top < 0 ? 'rv-exit-up' : 'rv-hidden-down');
-            } else {
-                applyState(el, rect.top < 0 ? 'rv-hidden-up' : 'rv-exit-down');
-            }
+            applyState(el, visible ? 'rv-in' : (rect.top < 0 ? 'rv-hidden-up' : 'rv-hidden-down'));
         });
     };
 
@@ -495,19 +484,13 @@ function initScrollReveal() {
     // IntersectionObserver dipakai sebagai pemicu saat elemen masuk/keluar
     // viewport; flush tetap menghitung ulang agar tidak ada state yang macet.
     const io = new IntersectionObserver(() => schedule(), {
-        rootMargin: '0px 0px -6% 0px',
+        rootMargin: '0px',
         threshold: 0.08
     });
 
     targets.forEach(el => io.observe(el));
 
-    window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        const delta = y - lastY;
-        if (Math.abs(delta) > 3) direction = delta > 0 ? 1 : -1;
-        lastY = y;
-        schedule();
-    }, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
 }
 
 /* ============================================================
@@ -647,7 +630,7 @@ function loadNasaData() {
 
 /* ── Navigasi dengan loading roket (pembuka saja, bukan penutup) ── */
 let routeNavigationActive = false;
-const LOADING_MS = 2600;
+const LOADING_MS = 11000;
 
 function goto(url, target) {
     playSfx();
@@ -808,7 +791,7 @@ function wireCaching() {
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=14').catch(() => {});
+            navigator.serviceWorker.register('sw.js?v=15').catch(() => {});
         });
     }
 }

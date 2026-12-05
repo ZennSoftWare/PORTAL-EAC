@@ -745,25 +745,24 @@ body.animating [data-reveal],
 body.animating [data-reveal-item] { transition: none !important; }
 
 [data-reveal], [data-reveal-item] {
-    transition: opacity .72s var(--ease-out), transform .72s var(--ease-out);
+    transition: opacity .55s var(--ease-out);
 }
-[data-reveal].rv-hidden-down, [data-reveal-item].rv-hidden-down {
-    opacity: 0; transform: translate3d(0, 44px, 0);
-}
-[data-reveal].rv-hidden-up, [data-reveal-item].rv-hidden-up {
-    opacity: 0; transform: translate3d(0, -44px, 0);
-}
-[data-reveal].rv-exit-up, [data-reveal-item].rv-exit-up {
-    opacity: 0; transform: translate3d(0, -30px, 0);
-    transition-duration: .44s;
-}
+/* Elemen di luar viewport cukup disembunyikan tanpa transform.
+   Transform translate inilah yang membuat konten terasa "terangkat"
+   dan menyisakan area hitam saat scroll ke bawah. */
+[data-reveal].rv-hidden-down, [data-reveal-item].rv-hidden-down,
+[data-reveal].rv-hidden-up, [data-reveal-item].rv-hidden-up,
+[data-reveal].rv-exit-up, [data-reveal-item].rv-exit-up,
 [data-reveal].rv-exit-down, [data-reveal-item].rv-exit-down {
-    opacity: 0; transform: translate3d(0, 30px, 0);
-    transition-duration: .44s;
+    opacity: 0;
+    transform: none;
+    visibility: hidden;
 }
 [data-reveal].rv-in, [data-reveal-item].rv-in,
 body:not(.reveal-ready) [data-reveal], body:not(.reveal-ready) [data-reveal-item] {
-    opacity: 1; transform: none;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
 }
 
 /* ============================================================
