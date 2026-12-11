@@ -1,10 +1,20 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],
+  "functions": {
+    "api/music/search.js": { "maxDuration": 60 },
+    "api/music/resolve.js": { "maxDuration": 60 },
+    "api/music/stream.js": { "maxDuration": 30 },
+    "api/lyrics.js": { "maxDuration": 30 }
+  },
   "headers": [
     {
       "source": "/sw.js",

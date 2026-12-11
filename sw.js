@@ -7,7 +7,7 @@
    - Semua cache lama dihapus saat versi baru aktif.
    ============================================================ */
 
-const CACHE_VERSION = 'portal-eac-v23';
+const CACHE_VERSION = 'portal-eac-v24';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const MEDIA_CACHE = CACHE_VERSION + '-media';
 
@@ -115,6 +115,9 @@ self.addEventListener('fetch', event => {
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+
+    // API dinamis: selalu langsung ke jaringan, jangan disentuh cache.
+    if (url.pathname.startsWith('/api/')) return;
 
     // Biarkan browser menangani range request untuk video/audio.
     if (request.headers.has('range')) return;
