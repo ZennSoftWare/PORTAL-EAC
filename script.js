@@ -615,7 +615,7 @@ function loadNasaData() {
         }
     } catch (err) { /* abaikan cache rusak */ }
 
-    fetch('https://api.nasa.gov/planetary/apod?api_key=JMcJ1UGIgdFUs4qDWRaPEONheF5zazhnIdMhs4eH')
+    fetch('https://api.nasa.gov/planetary/apod?api_key=T6RNfJLddB6Rt9rNhJjTJMfm8mnTP96DKFkrgddB')
         .then(res => res.json())
         .then(data => {
             renderNasa(data);
