@@ -2,58 +2,393 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Astro-Workstation</title>
-    <link rel="stylesheet" href="calc.css?v=16">
-    <link rel="stylesheet" href="../loading-ui.css?v=16">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07080b">
+    <meta name="description" content="Astro Workstation EAC — kalkulator ilmiah, matematika, astrofisika, analisis berat planet, dan konversi unit dalam satu instrumen.">
+    <title>Astro Workstation — Kalkulator Ilmiah EAC</title>
+    <link rel="icon" type="image/jpeg" href="../assets/favicon-eac.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="calc.css?v=25">
 </head>
-<body>
+<body class="is-booting">
+    <a class="skip-link" id="skipLink" href="#instrument">Lewati ke workstation</a>
 
-    <div id="loader" class="loader-container">
-        <div class="route-stage">
-            <span class="loader" aria-hidden="true"></span>
-            <div class="route-progress" aria-hidden="true">
-                <div class="route-progress-fill" id="routeProgressFill"></div>
-            </div>
-            <div class="route-text" id="routeText">SEDANG MEMPROSES CAKRAWALA</div>
-        </div>
+    <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+    <div class="atmosphere" aria-hidden="true">
+        <div class="atmosphere__glow" data-depth="1"></div>
+        <div class="atmosphere__glow atmosphere__glow--b" data-depth="2"></div>
+        <div class="atmosphere__orbit"></div>
+        <div class="atmosphere__grain"></div>
+        <div class="atmosphere__vignette"></div>
     </div>
 
-    <main id="app" class="hidden">
-        <header>
-            <div class="header-info">
-                <span class="brand">ASTRO ILMIAH</span>
-                <span id="clock">00:00:00</span>
+    <div class="boot" id="boot" role="status" aria-live="polite" aria-label="Menyiapkan Astro Workstation">
+        <div class="boot__core">
+            <span class="boot__ring" aria-hidden="true"></span>
+            <span class="boot__ring boot__ring--b" aria-hidden="true"></span>
+            <span class="boot__ring boot__ring--c" aria-hidden="true"></span>
+            <span class="boot__mark">EAC</span>
+        </div>
+        <div class="boot__readout">
+            <span id="bootLabel">MENYUSUN INSTRUMEN</span>
+            <span id="bootPercent">00</span>
+        </div>
+        <div class="boot__bar"><i id="bootFill"></i></div>
+        <span class="boot__foot">ASTRO WORKSTATION · SERI 25</span>
+    </div>
+
+    <div class="route-veil" id="routeVeil" aria-hidden="true"></div>
+
+    <div class="site-shell" id="siteShell">
+        <header class="topbar">
+            <div class="brand-column" data-assemble>
+                <a class="brand" href="../index.html" aria-label="Kembali ke Portal EAC">
+                    <img class="brand__mark" src="../assets/favicon-eac.jpg" alt="Logo EAC" width="52" height="52">
+                    <span class="brand__copy">
+                        <strong>EAC</strong>
+                        <small>Astro Workstation</small>
+                    </span>
+                </a>
+                <a class="back-link" id="backPortal" href="../index.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+                    <span>portal</span>
+                </a>
             </div>
-            
-            <nav class="top-nav">
-                <button onclick="switchTab('calc', this)" class="nav-item active">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12h10M12 7v10"/></svg>
-                    <span>CALC</span>
-                </button>
-                <button onclick="switchTab('astro', this)" class="nav-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
-                    <span>ASTRO</span>
-                </button>
-                <button onclick="switchTab('unit', this)" class="nav-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9M14 17H5M7 7l-2 2 2 2M17 17l2-2-2-2"/></svg>
-                    <span>UNIT</span>
-                </button>
-                <button onclick="switchTab('notes', this)" class="nav-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    <span>NOTES</span>
-                </button>
-            </nav>
+
+            <div class="topbar-meta" data-assemble>
+                <span class="status-pill"><i aria-hidden="true"></i> Instrumen aktif</span>
+                <span class="meta-rule" aria-hidden="true"></span>
+                <time class="clock" id="clock">--:--:-- <small>WIB</small></time>
+            </div>
         </header>
 
-        <section id="display-section" class="display-area">
-            <div id="prev-op"></div>
-            <div id="current-op">0</div>
-        </section>
+        <main class="page-main">
+            <section class="intro" aria-labelledby="pageTitle">
+                <div class="intro-copy">
+                    <p class="eyebrow" data-assemble><span>04</span> Scientific instrument</p>
+                    <h1 id="pageTitle" data-assemble><span>Astro</span> <em>Workstation</em></h1>
+                    <p class="intro-lede" data-assemble>Ruang hitung untuk matematika, mekanika langit, dan analisis tata surya. Satu instrumen, presisi dua belas digit, tanpa berpindah aplikasi.</p>
+                    <div class="intro-actions" data-assemble>
+                        <button class="btn btn--primary" type="button" data-jump="calc">
+                            <span>Mulai menghitung</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                        </button>
+                        <button class="btn btn--ghost" type="button" data-jump="astro">
+                            <span>Analisis tata surya</span>
+                        </button>
+                    </div>
+                </div>
 
-        <section id="content" class="content-view"></section>
-    </main>
+                <aside class="intro-aside" data-assemble aria-label="Ringkasan instrumen">
+                    <div class="orbital" aria-hidden="true">
+                        <svg viewBox="0 0 260 260" role="presentation">
+                            <circle class="orbital__line" cx="130" cy="130" r="42"></circle>
+                            <circle class="orbital__line" cx="130" cy="130" r="76"></circle>
+                            <ellipse class="orbital__line orbital__line--tilt" cx="130" cy="130" rx="112" ry="38"></ellipse>
+                            <circle class="orbital__core" cx="130" cy="130" r="13"></circle>
+                            <circle class="orbital__dot orbital__dot--a" cx="172" cy="130" r="3.6"></circle>
+                            <circle class="orbital__dot orbital__dot--b" cx="93" cy="61" r="2.8"></circle>
+                            <circle class="orbital__dot orbital__dot--c" cx="230" cy="156" r="2.2"></circle>
+                        </svg>
+                        <span class="orbital__label">EAC · ORBIT 04</span>
+                    </div>
+                    <dl class="readout-grid">
+                        <div><dt>Modul</dt><dd>05</dd></div>
+                        <div><dt>Alat hitung</dt><dd id="toolCount">—</dd></div>
+                        <div><dt>Presisi</dt><dd>12<span>digit</span></dd></div>
+                        <div><dt>Sumber data</dt><dd>NASA</dd></div>
+                    </dl>
+                </aside>
+            </section>
 
-    <script src="calc.js"></script>
+            <section class="instrument" id="instrument" aria-label="Workstation kalkulator" data-reveal>
+                <aside class="rail" data-assemble>
+                    <div class="rail-head">
+                        <span class="rail-kicker">Modul</span>
+                        <span class="rail-state"><i aria-hidden="true"></i> SIAP</span>
+                    </div>
+
+                    <nav class="tab-list" role="tablist" aria-label="Modul kalkulator" aria-orientation="vertical">
+                        <button class="tab is-active" type="button" role="tab" id="tab-calc" aria-controls="panel-calc" aria-selected="true" tabindex="0" data-tab="calc">
+                            <span class="tab-index">01</span>
+                            <span class="tab-copy"><strong>Kalkulator</strong><small>Ekspresi ilmiah</small></span>
+                            <span class="tab-mark" aria-hidden="true"></span>
+                        </button>
+                        <button class="tab" type="button" role="tab" id="tab-math" aria-controls="panel-math" aria-selected="false" tabindex="-1" data-tab="math">
+                            <span class="tab-index">02</span>
+                            <span class="tab-copy"><strong>Matematika</strong><small>Aljabar &amp; data</small></span>
+                            <span class="tab-mark" aria-hidden="true"></span>
+                        </button>
+                        <button class="tab" type="button" role="tab" id="tab-astro" aria-controls="panel-astro" aria-selected="false" tabindex="-1" data-tab="astro">
+                            <span class="tab-index">03</span>
+                            <span class="tab-copy"><strong>Astro &amp; Fisika</strong><small>Langit &amp; gravitasi</small></span>
+                            <span class="tab-mark" aria-hidden="true"></span>
+                        </button>
+                        <button class="tab" type="button" role="tab" id="tab-unit" aria-controls="panel-unit" aria-selected="false" tabindex="-1" data-tab="unit">
+                            <span class="tab-index">04</span>
+                            <span class="tab-copy"><strong>Konversi</strong><small>Satuan &amp; skala</small></span>
+                            <span class="tab-mark" aria-hidden="true"></span>
+                        </button>
+                        <button class="tab" type="button" role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1" data-tab="notes">
+                            <span class="tab-index">05</span>
+                            <span class="tab-copy"><strong>Catatan</strong><small>Lembar riset</small></span>
+                            <span class="tab-mark" aria-hidden="true"></span>
+                        </button>
+                    </nav>
+
+                    <div class="rail-foot" aria-hidden="true">
+                        <span><i>G</i> 6.67430 × 10<sup>-11</sup></span>
+                        <span><i>c</i> 299 792 458 m/s</span>
+                        <span><i>H₀</i> 70 km/s/Mpc</span>
+                    </div>
+                </aside>
+
+                <div class="console" id="console" data-assemble>
+                    <header class="console-head">
+                        <div class="console-title">
+                            <p class="console-kicker" id="consoleKicker">MODUL 01 / EKSPRESI</p>
+                            <h2 id="consoleTitle">Kalkulator Ilmiah</h2>
+                            <p class="console-desc" id="consoleDesc">Parser ekspresi dengan fungsi trigonometri, logaritma, memori, dan riwayat sesi.</p>
+                        </div>
+                        <div class="console-side">
+                            <span class="console-badge" id="consoleBadge">DEG · 12 DIGIT</span>
+                            <button class="text-btn" type="button" id="historyToggle" aria-expanded="false" aria-controls="calcHistory">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>
+                                <span>Riwayat</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="panel-stage" id="panelStage">
+                        <section class="panel is-active" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" data-panel="calc">
+                            <div class="calc-layout">
+                                <div class="calc-main">
+                                    <div class="display" id="calcDisplay">
+                                        <div class="display-meta">
+                                            <span id="calcAngle" class="display-flag">DEG</span>
+                                            <span id="calcMemory" class="display-flag is-off">M</span>
+                                            <span class="display-mode">SCIENTIFIC · 12 DIGIT</span>
+                                        </div>
+                                        <div class="display-expr" id="calcExpr" aria-hidden="true">0</div>
+                                        <div class="display-preview" id="calcPreview" aria-hidden="true">&nbsp;</div>
+                                        <div class="display-result" id="calcResult" aria-live="polite" aria-atomic="true">0</div>
+                                    </div>
+
+                                    <div class="key-meta" aria-label="Pengaturan kalkulator">
+                                        <button class="meta-key" type="button" data-calc="second" id="secondBtn" aria-pressed="false">2nd</button>
+                                        <button class="meta-key" type="button" data-calc="angle" id="angleBtn" aria-label="Ganti mode sudut">DEG</button>
+                                        <span class="meta-spacer" aria-hidden="true"></span>
+                                        <button class="meta-key" type="button" data-calc="mc" aria-label="Hapus memori">MC</button>
+                                        <button class="meta-key" type="button" data-calc="mr" aria-label="Panggil memori">MR</button>
+                                        <button class="meta-key" type="button" data-calc="mplus" aria-label="Tambahkan ke memori">M+</button>
+                                        <button class="meta-key" type="button" data-calc="mminus" aria-label="Kurangi memori">M−</button>
+                                    </div>
+
+                                    <div class="keypad" id="keypad" aria-label="Tombol kalkulator">
+                                        <button class="key key--fn" type="button" data-calc="sin">sin</button>
+                                        <button class="key key--fn" type="button" data-calc="cos">cos</button>
+                                        <button class="key key--fn" type="button" data-calc="tan">tan</button>
+                                        <button class="key key--fn" type="button" data-calc="ln">ln</button>
+                                        <button class="key key--fn" type="button" data-calc="log">log</button>
+                                        <button class="key key--fn" type="button" data-calc="sqrt">√</button>
+
+                                        <button class="key key--fn" type="button" data-calc="(">(</button>
+                                        <button class="key key--fn" type="button" data-calc=")">)</button>
+                                        <button class="key key--fn" type="button" data-calc="sq">x²</button>
+                                        <button class="key key--fn" type="button" data-calc="pow">xʸ</button>
+                                        <button class="key key--fn" type="button" data-calc="inv">1/x</button>
+                                        <button class="key key--fn" type="button" data-calc="fact">n!</button>
+
+                                        <button class="key" type="button" data-calc="7">7</button>
+                                        <button class="key" type="button" data-calc="8">8</button>
+                                        <button class="key" type="button" data-calc="9">9</button>
+                                        <button class="key key--op" type="button" data-calc="/">÷</button>
+                                        <button class="key key--util" type="button" data-calc="del">DEL</button>
+                                        <button class="key key--util" type="button" data-calc="ac">AC</button>
+
+                                        <button class="key" type="button" data-calc="4">4</button>
+                                        <button class="key" type="button" data-calc="5">5</button>
+                                        <button class="key" type="button" data-calc="6">6</button>
+                                        <button class="key key--op" type="button" data-calc="*">×</button>
+                                        <button class="key key--fn" type="button" data-calc="pi">π</button>
+                                        <button class="key key--fn" type="button" data-calc="e">e</button>
+
+                                        <button class="key" type="button" data-calc="1">1</button>
+                                        <button class="key" type="button" data-calc="2">2</button>
+                                        <button class="key" type="button" data-calc="3">3</button>
+                                        <button class="key key--op" type="button" data-calc="-">−</button>
+                                        <button class="key key--fn" type="button" data-calc="ans">Ans</button>
+                                        <button class="key key--fn" type="button" data-calc="percent">%</button>
+
+                                        <button class="key" type="button" data-calc="0">0</button>
+                                        <button class="key" type="button" data-calc=".">.</button>
+                                        <button class="key key--fn" type="button" data-calc="exp">EXP</button>
+                                        <button class="key key--op" type="button" data-calc="+">+</button>
+                                        <button class="key key--fn" type="button" data-calc="abs">|x|</button>
+                                        <button class="key key--eq" type="button" data-calc="=">=</button>
+                                    </div>
+
+                                    <div class="key-extra" aria-label="Fungsi tambahan">
+                                        <button type="button" data-calc="negate">±</button>
+                                        <button type="button" data-calc="cbrt">∛</button>
+                                        <button type="button" data-calc="expf">eˣ</button>
+                                        <button type="button" data-calc="tenx">10ˣ</button>
+                                        <button type="button" data-calc="tau">τ</button>
+                                        <button type="button" data-calc="phi">φ</button>
+                                    </div>
+
+                                    <p class="key-hint">Ketik langsung dari keyboard. <kbd>Enter</kbd> menghitung, <kbd>Esc</kbd> membersihkan.</p>
+                                </div>
+
+                                <aside class="history" id="calcHistory" aria-label="Riwayat perhitungan">
+                                    <header class="history-head">
+                                        <div>
+                                            <span class="history-kicker">Log sesi</span>
+                                            <h3>Riwayat</h3>
+                                        </div>
+                                        <button class="icon-btn" type="button" id="historyClear" aria-label="Hapus riwayat" title="Hapus riwayat">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"></path></svg>
+                                        </button>
+                                    </header>
+                                    <div class="history-body">
+                                        <ol class="history-list" id="historyList"></ol>
+                                        <p class="history-empty" id="historyEmpty">Belum ada perhitungan. Hasil akan tersimpan otomatis di perangkat ini.</p>
+                                    </div>
+                                    <footer class="history-foot">
+                                        <span id="historyCount">0 entri</span>
+                                        <span>lokal · privat</span>
+                                    </footer>
+                                </aside>
+                            </div>
+                        </section>
+
+                        <section class="panel" id="panel-math" role="tabpanel" aria-labelledby="tab-math" data-panel="math" hidden>
+                            <div class="tool-shell">
+                                <div class="tool-nav" id="mathTools" role="tablist" aria-label="Alat matematika"></div>
+                                <div class="tool-body" id="mathToolBody" aria-live="polite"></div>
+                            </div>
+                        </section>
+
+                        <section class="panel" id="panel-astro" role="tabpanel" aria-labelledby="tab-astro" data-panel="astro" hidden>
+                            <div class="tool-shell">
+                                <div class="tool-nav" id="astroTools" role="tablist" aria-label="Alat astronomi dan fisika"></div>
+                                <div class="tool-body" id="astroToolBody" aria-live="polite"></div>
+                            </div>
+                        </section>
+
+                        <section class="panel" id="panel-unit" role="tabpanel" aria-labelledby="tab-unit" data-panel="unit" hidden>
+                            <div class="unit-shell">
+                                <div class="unit-head">
+                                    <div>
+                                        <p class="tool-kicker">KONVERSI / SATUAN</p>
+                                        <h3>Ukuran yang berpindah skala.</h3>
+                                        <p>Dari sentimeter ke parsek, dari joule ke elektronvolt.</p>
+                                    </div>
+                                    <label class="field field--compact">
+                                        <span>Kategori</span>
+                                        <select id="unitCategory"></select>
+                                    </label>
+                                </div>
+
+                                <div class="unit-converter">
+                                    <label class="field">
+                                        <span>Nilai</span>
+                                        <input id="unitValue" type="number" inputmode="decimal" value="1" step="any" autocomplete="off">
+                                    </label>
+                                    <label class="field">
+                                        <span>Dari</span>
+                                        <select id="unitFrom"></select>
+                                    </label>
+                                    <button class="swap-btn" type="button" id="unitSwap" aria-label="Tukar satuan">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"></path></svg>
+                                    </button>
+                                    <label class="field">
+                                        <span>Ke</span>
+                                        <select id="unitTo"></select>
+                                    </label>
+                                </div>
+
+                                <div class="unit-result" id="unitResult" aria-live="polite">
+                                    <span class="unit-result__value">1</span>
+                                    <span class="unit-result__unit">meter</span>
+                                </div>
+
+                                <div class="unit-list" id="unitList" aria-label="Semua konversi"></div>
+                            </div>
+                        </section>
+
+                        <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" data-panel="notes" hidden>
+                            <div class="notes-shell">
+                                <div class="notes-head">
+                                    <div>
+                                        <p class="tool-kicker">LEMBAR RISET / LOKAL</p>
+                                        <h3>Catatan yang tidak hilang.</h3>
+                                        <p>Disimpan otomatis di peramban ini. Tidak dikirim ke server.</p>
+                                    </div>
+                                    <div class="notes-actions">
+                                        <button class="text-btn" type="button" id="noteCopy">Salin</button>
+                                        <button class="text-btn" type="button" id="noteDownload">Unduh</button>
+                                        <button class="text-btn text-btn--danger" type="button" id="noteClear">Hapus</button>
+                                    </div>
+                                </div>
+                                <textarea id="noteArea" class="note-area" spellcheck="false" placeholder="Tulis hipotesis, rumus, atau pengamatan…"></textarea>
+                                <footer class="notes-foot">
+                                    <span id="noteStatus">Tersimpan lokal</span>
+                                    <span id="noteCount">0 karakter</span>
+                                </footer>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+
+            <section class="solar" data-reveal aria-labelledby="solarTitle">
+                <header class="section-head">
+                    <div data-reveal-item>
+                        <p class="eyebrow"><span>05</span> Referensi tata surya</p>
+                        <h2 id="solarTitle">Delapan dunia, <em>satu gravitasi.</em></h2>
+                    </div>
+                    <p class="section-note" data-reveal-item>Data massa, radius, dan gravitasi permukaan dari NASA Planetary Fact Sheet. Klik sebuah planet untuk membuka analisis berat.</p>
+                </header>
+                <div class="planet-table-wrap" id="planetTable" data-reveal-group></div>
+            </section>
+
+            <section class="constants" data-reveal aria-labelledby="constantsTitle">
+                <header class="section-head">
+                    <div data-reveal-item>
+                        <p class="eyebrow"><span>06</span> Konstanta kerja</p>
+                        <h2 id="constantsTitle">Angka yang <em>mengikat langit.</em></h2>
+                    </div>
+                    <p class="section-note" data-reveal-item>Nilai acuan CODATA dan IAU. Dipakai sebagai default pada seluruh alat astrofisika.</p>
+                </header>
+                <dl class="constant-grid" data-reveal-group>
+                    <div data-reveal-item><dt>Konstanta gravitasi</dt><dd>6.67430 <span>× 10⁻¹¹ m³ kg⁻¹ s⁻²</span></dd><small>G</small></div>
+                    <div data-reveal-item><dt>Kecepatan cahaya</dt><dd>299 792 458 <span>m s⁻¹</span></dd><small>c</small></div>
+                    <div data-reveal-item><dt>Massa Matahari</dt><dd>1.98847 <span>× 10³⁰ kg</span></dd><small>M☉</small></div>
+                    <div data-reveal-item><dt>Massa Bumi</dt><dd>5.97237 <span>× 10²⁴ kg</span></dd><small>M⊕</small></div>
+                    <div data-reveal-item><dt>Satuan astronomi</dt><dd>149 597 870.7 <span>km</span></dd><small>AU</small></div>
+                    <div data-reveal-item><dt>Tahun cahaya</dt><dd>9.4607 <span>× 10¹² km</span></dd><small>ly</small></div>
+                    <div data-reveal-item><dt>Parsek</dt><dd>3.26156 <span>tahun cahaya</span></dd><small>pc</small></div>
+                    <div data-reveal-item><dt>Konstanta Hubble</dt><dd>70 <span>km s⁻¹ Mpc⁻¹</span></dd><small>H₀</small></div>
+                </dl>
+            </section>
+
+            <footer class="page-footer" data-reveal>
+                <div data-reveal-item>
+                    <span class="footer-mark">EAC</span>
+                    <p>Astro Workstation · instrumen hitung Pendidikan Astronomi Creator.</p>
+                </div>
+                <div class="footer-links" data-reveal-item>
+                    <a href="../index.html">Portal</a>
+                    <a href="../pages/information.html">Pusat Informasi</a>
+                    <a href="../pages/information.html#musik">Musik</a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="calc.js?v=25" defer></script>
 </body>
 </html>
