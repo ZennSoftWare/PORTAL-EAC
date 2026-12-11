@@ -11,6 +11,7 @@
     const WA_LINK = document.body.dataset.wa || '#';
     const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const RESULT_KEY = 'eac-registration-result-' + DIVISI;
+    const CARD_VERSION = 3;
     const PAGE_TITLE = 'Registrasi Divisi ' + DIVISI_LABEL + ' — EAC';
 
     const $ = id => document.getElementById(id);
@@ -251,6 +252,7 @@
 
             const result = Object.assign({}, data, {
                 card: cardDataUrl,
+                cardVersion: CARD_VERSION,
                 wa: WA_LINK
             });
 
@@ -454,14 +456,125 @@
         ]);
     }
 
-    function fitText(ctx, text, x, y, maxWidth, weight, size) {
+    function setFont(ctx, weight, size, family) {
+        ctx.font = weight + ' ' + size + 'px ' + family;
+    }
+
+    function drawTrackedText(ctx, text, x, y, tracking, align) {
+        const value = String(text == null ? '' : text);
+        if (!value) return 0;
+        const chars = Array.from(value);
+        const widths = chars.map(char => ctx.measureText(char).width);
+        const total = widths.reduce((sum, width) => sum + width, 0) + tracking * Math.max(0, chars.length - 1);
+        let cursor = x;
+        if (align === 'right') cursor -= total;
+        else if (align === 'center') cursor -= total / 2;
+        const previousAlign = ctx.textAlign;
+        ctx.textAlign = 'left';
+        chars.forEach((char, index) => {
+            if (char !== ' ') ctx.fillText(char, cursor, y);
+            cursor += widths[index] + tracking;
+        });
+        ctx.textAlign = previousAlign;
+        return total;
+    }
+
+    function fitText(ctx, text, x, y, maxWidth, weight, size, family, align) {
+        const value = String(text == null ? '' : text);
         let fontSize = size;
-        do {
-            ctx.font = weight + ' ' + fontSize + 'px Manrope, Arial, sans-serif';
-            if (ctx.measureText(text).width <= maxWidth) break;
+        const minSize = Math.max(13, size - 6);
+        while (fontSize > minSize) {
+            setFont(ctx, weight, fontSize, family);
+            if (ctx.measureText(value).width <= maxWidth) break;
             fontSize -= 1;
-        } while (fontSize > 15);
-        ctx.fillText(text, x, y);
+        }
+        setFont(ctx, weight, fontSize, family);
+        const previousAlign = ctx.textAlign;
+        ctx.textAlign = align || 'left';
+        ctx.fillText(value, x, y);
+        ctx.textAlign = previousAlign;
+    }
+
+    function clampText(value, max) {
+        const text = String(value == null ? '' : value).trim();
+        return text.length > max ? text.slice(0, max - 1).trim() + '…' : text;
+    }
+
+    function formatCardDate(value) {
+        if (!value) return '';
+        const date = new Date(String(value) + 'T00:00:00');
+        if (Number.isNaN(date.getTime())) return String(value);
+        return date.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        }).replace(/\./g, '').toUpperCase();
+    }
+
+    function drawPortraitPlaceholder(ctx, x, y, w, h) {
+        const background = ctx.createLinearGradient(x, y, x, y + h);
+        background.addColorStop(0, '#16191e');
+        background.addColorStop(1, '#080a0d');
+        ctx.fillStyle = background;
+        ctx.fillRect(x, y, w, h);
+
+        const glow = ctx.createRadialGradient(x + w / 2, y + h * .34, 8, x + w / 2, y + h * .34, w * .70);
+        glow.addColorStop(0, 'rgba(200, 174, 131, .11)');
+        glow.addColorStop(1, 'rgba(200, 174, 131, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(x, y, w, h);
+
+        const cx = x + w / 2;
+        const cy = y + h * .37;
+        const radius = Math.min(w, h) * .15;
+
+        const head = ctx.createRadialGradient(cx, cy - radius * .3, 2, cx, cy, radius);
+        head.addColorStop(0, 'rgba(238, 233, 223, .18)');
+        head.addColorStop(1, 'rgba(238, 233, 223, .06)');
+        ctx.fillStyle = head;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const shoulders = ctx.createLinearGradient(cx, y + h * .68, cx, y + h * .92);
+        shoulders.addColorStop(0, 'rgba(238, 233, 223, .10)');
+        shoulders.addColorStop(1, 'rgba(238, 233, 223, .02)');
+        ctx.fillStyle = shoulders;
+        ctx.beginPath();
+        ctx.ellipse(cx, y + h * .83, radius * 2.15, radius * 1.25, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(200, 174, 131, .40)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(cx, y + h * .83, radius * 2.15, radius * 1.25, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(238, 233, 223, .34)';
+        setFont(ctx, '400', 7.5, '"IBM Plex Mono", monospace');
+        drawTrackedText(ctx, 'FOTO PROFIL', cx, y + h - 26, 1.8, 'center');
+    }
+
+    function drawBarcode(ctx, x, y, w, h, seed) {
+        let state = (Number(seed) || 1) >>> 0;
+        const random = () => {
+            state = (state * 1664525 + 1013904223) >>> 0;
+            return state / 4294967296;
+        };
+        ctx.fillStyle = 'rgba(238, 233, 223, .56)';
+        let cursor = x;
+        while (cursor < x + w - 1) {
+            const bar = 1 + Math.floor(random() * 3);
+            const gap = 2 + Math.floor(random() * 3);
+            if (cursor + bar > x + w) break;
+            ctx.fillRect(cursor, y, bar, h);
+            cursor += bar + gap;
+        }
+        ctx.fillStyle = 'rgba(238, 233, 223, .075)';
+        ctx.fillRect(x, y + h + 8, w, 1);
     }
 
     async function renderCard(data, profileData) {
@@ -472,66 +585,179 @@
 
         await waitForFonts();
 
-        const [template, emptyAvatar, profile] = await Promise.all([
-            loadImage('../../assets/card-template.png'),
-            loadImage('../../assets/avatar-empty.png'),
+        const [background, logo, profile] = await Promise.all([
+            loadImage('../../assets/card-blackhole.jpg'),
+            loadImage('../../assets/favicon-eac.jpg'),
             profileData ? loadImage(profileData) : Promise.resolve(null)
         ]);
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (template) {
-            ctx.drawImage(template, 0, 0, canvas.width, canvas.height);
-        } else {
-            ctx.fillStyle = '#05070c';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
+        const W = canvas.width;
+        const H = canvas.height;
+        const serif = '"Instrument Serif", Georgia, "Times New Roman", serif';
+        const sans = '"Manrope", Arial, sans-serif';
+        const mono = '"IBM Plex Mono", ui-monospace, monospace';
 
-        // Foto profil, dipotong mengikuti rasio bingkai kartu.
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#05070c';
+        ctx.fillRect(0, 0, W, H);
+
+        // Latar blackhole tetap, tanpa dekorasi biru.
+        if (background) drawImageCover(ctx, background, 0, 0, W, H);
+
+        const veil = ctx.createLinearGradient(0, 0, W, 0);
+        veil.addColorStop(0, 'rgba(4, 5, 8, .94)');
+        veil.addColorStop(.40, 'rgba(4, 5, 8, .87)');
+        veil.addColorStop(.60, 'rgba(4, 5, 8, .65)');
+        veil.addColorStop(.80, 'rgba(4, 5, 8, .34)');
+        veil.addColorStop(1, 'rgba(4, 5, 8, .14)');
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, W, H);
+
+        const shade = ctx.createLinearGradient(0, H * .46, 0, H);
+        shade.addColorStop(0, 'rgba(4, 5, 8, 0)');
+        shade.addColorStop(.70, 'rgba(4, 5, 8, .28)');
+        shade.addColorStop(1, 'rgba(4, 5, 8, .68)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, W, H);
+
+        const topShade = ctx.createLinearGradient(0, 0, 0, 182);
+        topShade.addColorStop(0, 'rgba(4, 5, 8, .58)');
+        topShade.addColorStop(1, 'rgba(4, 5, 8, 0)');
+        ctx.fillStyle = topShade;
+        ctx.fillRect(0, 0, W, 182);
+
+        // Foto profil dengan bingkai tipis champagne, tanpa kotak neon.
+        const px = 64, py = 146, pw = 270, ph = 326, pr = 12;
         ctx.save();
-        roundedPath(ctx, 70, 170, 300, 340, 18);
+        ctx.shadowColor = 'rgba(0, 0, 0, .62)';
+        ctx.shadowBlur = 34;
+        ctx.shadowOffsetY = 16;
+        ctx.fillStyle = '#0a0c10';
+        roundedPath(ctx, px, py, pw, ph, pr);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        roundedPath(ctx, px, py, pw, ph, pr);
         ctx.clip();
-        const pic = profile || emptyAvatar;
-        if (pic) {
-            drawImageCover(ctx, pic, 70, 170, 300, 340);
+        if (profile) drawImageCover(ctx, profile, px, py, pw, ph);
+        else drawPortraitPlaceholder(ctx, px, py, pw, ph);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(238, 233, 223, .22)';
+        ctx.lineWidth = 1;
+        roundedPath(ctx, px + .5, py + .5, pw - 1, ph - 1, pr - .5);
+        ctx.stroke();
+
+        // Barcode halus di bawah foto.
+        const bx = 64, by = 516, bw = 270, bh = 42;
+        ctx.fillStyle = 'rgba(238, 233, 223, .38)';
+        setFont(ctx, '400', 7.5, mono);
+        drawTrackedText(ctx, 'MEMBER ID', bx, 505, 1.9);
+        drawBarcode(ctx, bx, by, bw, bh, data.id);
+        ctx.fillStyle = 'rgba(238, 233, 223, .46)';
+        setFont(ctx, '400', 8.5, mono);
+        drawTrackedText(ctx, 'EAC  /  DIVISI ' + DIVISI_LABEL, bx, 588, 1.4);
+
+        // Branding kiri atas, tanpa pill atau blok gradient.
+        const logoX = 64, logoY = 46, logoSize = 56;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+        ctx.clip();
+        if (logo) {
+            ctx.filter = 'grayscale(1) contrast(1.06)';
+            drawImageCover(ctx, logo, logoX, logoY, logoSize, logoSize);
+            ctx.filter = 'none';
         } else {
-            ctx.fillStyle = '#151820';
-            ctx.fillRect(70, 170, 300, 340);
+            ctx.fillStyle = '#15181d';
+            ctx.fillRect(logoX, logoY, logoSize, logoSize);
         }
         ctx.restore();
 
-        // Barcode acak mengikuti referensi kartu.
-        const bx = 70, by = 540, bw = 300, bh = 80;
-        ctx.fillStyle = 'rgba(255,255,255,.95)';
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = '#05070c';
-        let px = bx + 8;
-        while (px < bx + bw - 8) {
-            const bar = 1 + Math.floor(Math.random() * 4);
-            const barHeight = bh - 10 - (Math.random() < .15 ? Math.random() * 18 : 0);
-            ctx.fillRect(px, by + 5, bar, barHeight);
-            px += bar + 1 + Math.floor(Math.random() * 3);
-        }
+        ctx.strokeStyle = 'rgba(238, 233, 223, .24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2 + .5, 0, Math.PI * 2);
+        ctx.stroke();
 
-        // Divisi dan data anggota.
-        ctx.fillStyle = '#00e5ff';
-        ctx.font = '600 22px Manrope, Arial, sans-serif';
-        ctx.fillText('DIVISI ' + DIVISI_LABEL, 565, 269);
+        ctx.fillStyle = '#f4efe6';
+        setFont(ctx, '600', 20, sans);
+        drawTrackedText(ctx, 'EAC', logoX + logoSize + 16, logoY + 27, 5);
 
-        const values = [
-            data.nama,
-            data.umur + ' Tahun',
-            data.status,
-            data.tiktok || '-',
-            data.alasan && data.alasan.length > 38 ? data.alasan.slice(0, 37) + '…' : data.alasan
+        ctx.fillStyle = 'rgba(196, 188, 176, .72)';
+        setFont(ctx, '400', 8.5, mono);
+        drawTrackedText(ctx, 'EDUKASI ASTRONOMI CREATOR', logoX + logoSize + 16, logoY + 48, 1.55);
+
+        // Judul editorial, ditengahkan di area data kartu.
+        const titleCx = 764;
+        ctx.fillStyle = '#c8ae83';
+        setFont(ctx, '400', 9, mono);
+        drawTrackedText(ctx, 'MEMBER CARD  /  MMXXVI', titleCx, 140, 2.15, 'center');
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f4efe6';
+        setFont(ctx, '400', 67, serif);
+        ctx.fillText('Kartu', titleCx, 213);
+
+        ctx.fillStyle = '#c8ae83';
+        setFont(ctx, 'italic 400', 67, serif);
+        ctx.fillText('Anggota', titleCx, 279);
+        ctx.restore();
+
+        const divisionText = 'EAC  /  DIVISI ' + DIVISI_LABEL;
+        setFont(ctx, '400', 9.5, mono);
+        const divisionWidth = ctx.measureText(divisionText).width + 2.2 * Math.max(0, Array.from(divisionText).length - 1);
+        ctx.fillStyle = 'rgba(238, 233, 223, .26)';
+        ctx.fillRect(titleCx - divisionWidth / 2 - 40, 309, 16, 1);
+        ctx.fillRect(titleCx + divisionWidth / 2 + 24, 309, 16, 1);
+        ctx.fillStyle = '#d8c8aa';
+        drawTrackedText(ctx, divisionText, titleCx, 313, 2.2, 'center');
+
+        // Data anggota, dua kolom dengan garis rambut hangat.
+        const rows = [
+            ['NAMA', clampText(data.nama, 38)],
+            ['UMUR', clampText(data.umur + ' Tahun', 16)],
+            ['STATUS', clampText(data.status, 18)],
+            ['AKUN TIKTOK', clampText(data.tiktok || '—', 38)],
+            ['ALASAN', clampText(data.alasan, 46)]
         ];
-        ctx.fillStyle = '#ffffff';
-        values.forEach((value, index) => {
-            fitText(ctx, String(value || ''), 640, 344 + index * 52, 485, '500', 24);
+        const labelX = 392;
+        const valueX = 644;
+        const rowTop = 368;
+        const rowGap = 52;
+        const valueWidth = 1136 - valueX;
+        const valueSizes = [26, 22, 22, 22, 20];
+
+        rows.forEach((row, index) => {
+            const y = rowTop + index * rowGap;
+            ctx.fillStyle = 'rgba(240, 235, 226, .76)';
+            setFont(ctx, '400', 12.5, mono);
+            drawTrackedText(ctx, row[0], labelX, y, 1.35);
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, .52)';
+            ctx.shadowBlur = 9;
+            ctx.shadowOffsetY = 1;
+            ctx.fillStyle = index === 0 ? '#f7f2e9' : '#eee9df';
+            fitText(ctx, row[1], valueX, y, valueWidth, index === 0 ? '600' : '500', valueSizes[index], sans);
+            ctx.restore();
+
+            if (index < rows.length - 1) {
+                ctx.fillStyle = 'rgba(238, 233, 223, .075)';
+                ctx.fillRect(labelX, y + 22, 744, 1);
+            }
         });
 
-        ctx.fillStyle = 'rgba(255,255,255,.55)';
-        ctx.font = '500 15px Manrope, Arial, sans-serif';
-        ctx.fillText('#' + data.id + '  //  ' + (data.tanggal || ''), 880, 635);
+        // Footer kartu.
+        ctx.fillStyle = 'rgba(238, 233, 223, .30)';
+        setFont(ctx, '400', 7.5, mono);
+        drawTrackedText(ctx, 'PORTAL EAC  /  MEMBER CARD', 64, 642, 1.6);
+
+        ctx.fillStyle = 'rgba(238, 233, 223, .50)';
+        setFont(ctx, '400', 9, mono);
+        drawTrackedText(ctx, '#' + data.id + '  ·  ' + formatCardDate(data.tanggal), 1136, 642, 1.1, 'right');
 
         try {
             cardDataUrl = canvas.toDataURL('image/png');
@@ -561,6 +787,7 @@
         try {
             await renderCard(lastResult, '');
             lastResult.card = cardDataUrl;
+            lastResult.cardVersion = CARD_VERSION;
             persistResult(lastResult);
             return Boolean(cardDataUrl);
         } catch (error) {
@@ -654,9 +881,13 @@
         if (name) name.textContent = result.nama || 'Anggota EAC';
         if (id) id.textContent = result.id ? '#' + result.id : '#---';
         if (date) date.textContent = result.tanggal || '----';
-        if (result.card) {
+        if (result.card && result.cardVersion === CARD_VERSION) {
             cardDataUrl = result.card;
             paintCanvasFromDataUrl(result.card);
+        } else if (result.cardVersion !== CARD_VERSION) {
+            // Kartu dari versi desain lama tidak ditampilkan lagi.
+            cardDataUrl = '';
+            ensureCard();
         }
     }
 
