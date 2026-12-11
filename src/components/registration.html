@@ -3,85 +3,234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>PORTAL EAC — REGISTRASI DIVISI 1</title>
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#07080a">
+    <meta name="description" content="Pendaftaran resmi anggota EAC Divisi 01. Lengkapi formulir, terima kartu anggota digital, lalu bergabung dengan grup.">
+    <title>Registrasi Divisi 01 — EAC</title>
     <link rel="icon" type="image/jpeg" href="../../assets/favicon-eac.jpg">
-    <link rel="stylesheet" href="registration-ui.css?v=18">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="registration-ui.css?v=19">
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 </head>
 <body data-divisi="1" data-db="https://registrasi-1-default-rtdb.asia-southeast1.firebasedatabase.app/" data-wa="https://chat.whatsapp.com/J09csfCHJ8sFYNIpf5ygpM">
     <canvas id="starfield" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
 
-    <div class="reg-shell">
-        <header class="reg-header" data-assemble>
-            <div class="brand-lockup">
-                <img class="brand-logo" src="../../assets/favicon-eac.jpg" alt="Logo EAC">
-                <div class="brand-text"><strong>EAC</strong><span>Edukasi Astronomi Creator</span></div>
-            </div>
-            <div class="division-badge">PENDAFTARAN DIVISI 1</div>
-        </header>
-
-        <div class="back-wrap" data-assemble>
-            <button class="back-btn" id="back-btn" type="button">← back</button>
-        </div>
-
-        <section class="hero">
-            <div data-assemble><h1 class="hero-title">DIVISI 1</h1></div>
-            <div data-assemble><p class="hero-sub">PENDAFTARAN RESMI ANGGOTA KOMUNITAS EAC BAGIAN 1</p></div>
-            <div data-assemble><button class="daftar-btn" id="btn-daftar" type="button">DAFTAR ↓</button></div>
-        </section>
-
-        <section class="glass" id="form-section" data-assemble data-reveal data-reveal-group>
-            <p class="section-head" data-reveal-item>FORMULIR PENDAFTARAN</p>
-            <form id="reg-form">
-                <div class="field" data-reveal-item><label for="in-nama">Nama lengkap:</label><input id="in-nama" type="text" placeholder="Nama lengkap" autocomplete="name"></div>
-                <div class="field" data-reveal-item><label for="in-umur">Umur:</label><input id="in-umur" type="number" min="1" max="120" placeholder="Umur"></div>
-                <div class="field" data-reveal-item><label for="in-status">Status:</label><select id="in-status"><option>Pelajar</option><option>Mahasiswa</option><option>Umum</option><option>lainnya</option></select></div>
-                <div class="field" data-reveal-item><label for="in-tiktok">Nama akun Tiktok:</label><input id="in-tiktok" type="text" placeholder="tiktok.com/@username"></div>
-                <div class="field" data-reveal-item><label for="in-alasan">Alasan bergabung:</label><textarea id="in-alasan" rows="3" placeholder="Tulis alasan..."></textarea></div>
-                <div class="field" data-reveal-item><label for="in-profile">Upload profil (opsional):</label><input id="in-profile" type="file" accept="image/*"></div>
-                <button class="btn" type="submit" data-reveal-item>SUBMIT PENDAFTARAN</button>
-            </form>
-            <div class="reg-loader" id="reg-loader" aria-hidden="true">
-                <div class="wrapper">
-                    <div class="circle"></div><div class="circle"></div><div class="circle"></div>
-                    <div class="shadow"></div><div class="shadow"></div><div class="shadow"></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="glass db-box" data-assemble data-reveal>
-            <p class="section-head">DATABASE AKTIVITAS</p>
-            <table class="db-table">
-                <thead><tr><th>ANGGOTA</th><th>STATUS</th></tr></thead>
-                <tbody id="db-list"></tbody>
-            </table>
-        </section>
-
-        <section id="success-section">
-            <div class="back-wrap" data-assemble><button class="back-btn" id="success-back" type="button">← back</button></div>
-            <svg class="success-mark" data-assemble viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            <h2 class="success-title" data-assemble>PENDAFTARAN BERHASIL DISIMPAN</h2>
-            <div class="glass" data-assemble>
-                <div class="card-frame"><canvas id="id-card" width="1200" height="675"></canvas></div>
-                <div class="btn-row">
-                    <button class="btn" id="btn-preview" type="button">PREVIEW LENGKAP</button>
-                    <button class="btn" id="btn-download" type="button">DOWNLOAD KARTU</button>
-                    <button class="btn green" id="btn-join" type="button">JOIN GRUP</button>
-                </div>
-            </div>
-        </section>
+    <div class="view-curtain" id="view-curtain" aria-hidden="true">
+        <span class="curtain-wordmark">EAC</span>
+        <span class="curtain-line" aria-hidden="true"></span>
     </div>
 
-    <div class="reg-modal" id="preview-modal">
+    <div class="reg-view" id="reg-view">
+        <div class="reg-shell">
+            <header class="site-header">
+                <a class="brand" href="../../index.html" aria-label="Kembali ke Portal EAC">
+                    <span class="brand-mark"><img src="../../assets/favicon-eac.jpg" alt="" width="48" height="48"></span>
+                    <span class="brand-words">
+                        <strong>EAC</strong>
+                        <span>Edukasi Astronomi Creator</span>
+                    </span>
+                </a>
+                <div class="header-meta" aria-label="Pendaftaran Divisi 01">
+                    <span class="header-meta-label">Registrasi anggota</span>
+                    <span class="header-meta-value">Divisi <b>01</b></span>
+                </div>
+            </header>
+
+            <div class="page-nav">
+                <button class="back-link" id="back-btn" type="button"><span aria-hidden="true">←</span> back</button>
+                <span class="page-nav-meta">EAC / Membership / 2026</span>
+            </div>
+
+            <main>
+                <section class="hero" aria-labelledby="hero-title">
+                    <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Rekrutmen anggota · 2026</p>
+                    <h1 class="hero-title" id="hero-title">Divisi <em>01</em></h1>
+                    <p class="hero-lead">Pendaftaran resmi anggota komunitas EAC bagian 1. Lengkapi formulir, terima kartu anggota digital, lalu bergabung dengan grup.</p>
+                    <div class="hero-foot">
+                        <button class="form-jump" id="btn-daftar" type="button">
+                            <span>Isi formulir</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+                        </button>
+                        <span class="hero-index" aria-hidden="true">01 <i>/</i> 02</span>
+                    </div>
+                </section>
+
+                <section class="panel form-panel" id="form-section" aria-labelledby="form-title">
+                    <header class="panel-head">
+                        <div>
+                            <p class="panel-kicker">Aplikasi keanggotaan</p>
+                            <h2 class="panel-title" id="form-title">Formulir pendaftaran</h2>
+                        </div>
+                        <span class="panel-index" aria-hidden="true">01</span>
+                    </header>
+
+                    <form id="reg-form" novalidate>
+                        <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+                        <div class="field" data-field>
+                            <label for="in-nama"><span class="field-index">01</span>Nama lengkap</label>
+                            <input id="in-nama" name="nama" type="text" placeholder="Tulis nama lengkap" autocomplete="name" maxlength="60" aria-describedby="err-nama" required>
+                            <small class="field-error" id="err-nama"></small>
+                        </div>
+
+                        <div class="field-grid">
+                            <div class="field" data-field>
+                                <label for="in-umur"><span class="field-index">02</span>Umur</label>
+                                <input id="in-umur" name="umur" type="number" min="1" max="120" inputmode="numeric" placeholder="Contoh: 17" aria-describedby="err-umur" required>
+                                <small class="field-error" id="err-umur"></small>
+                            </div>
+                            <div class="field" data-field>
+                                <label for="in-status"><span class="field-index">03</span>Status</label>
+                                <select id="in-status" name="status" aria-describedby="err-status" required>
+                                    <option value="Pelajar">Pelajar</option>
+                                    <option value="Mahasiswa">Mahasiswa</option>
+                                    <option value="Umum">Umum</option>
+                                    <option value="lainnya">Lainnya</option>
+                                </select>
+                                <small class="field-error" id="err-status"></small>
+                            </div>
+                        </div>
+
+                        <div class="field" data-field>
+                            <label for="in-tiktok"><span class="field-index">04</span>Akun TikTok <em>(opsional)</em></label>
+                            <input id="in-tiktok" name="tiktok" type="text" placeholder="tiktok.com/@username" autocomplete="username" maxlength="70" aria-describedby="err-tiktok">
+                            <small class="field-error" id="err-tiktok"></small>
+                        </div>
+
+                        <div class="field" data-field>
+                            <label for="in-alasan"><span class="field-index">05</span>Alasan bergabung</label>
+                            <textarea id="in-alasan" name="alasan" rows="4" placeholder="Ceritakan alasanmu bergabung dengan EAC..." maxlength="280" aria-describedby="err-alasan" required></textarea>
+                            <small class="field-error" id="err-alasan"></small>
+                        </div>
+
+                        <div class="field" data-field>
+                            <label for="in-profile"><span class="field-index">06</span>Foto profil <em>(opsional)</em></label>
+                            <label class="file-field" for="in-profile">
+                                <span class="file-copy">
+                                    <span class="file-title">Pilih foto</span>
+                                    <span class="file-name" id="file-name">Belum ada file dipilih</span>
+                                </span>
+                                <span class="file-action">Browse</span>
+                                <input id="in-profile" name="profile" type="file" accept="image/*" aria-describedby="err-profile">
+                            </label>
+                            <small class="field-error" id="err-profile"></small>
+                        </div>
+
+                        <button class="submit-btn" id="submit-btn" type="submit">
+                            <span class="submit-label">Kirim pendaftaran</span>
+                            <span class="submit-spinner" aria-hidden="true"></span>
+                            <svg class="submit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                        </button>
+                        <p class="form-note">Data hanya digunakan untuk keperluan keanggotaan EAC. Pastikan nama dan umur sudah benar.</p>
+                    </form>
+                </section>
+
+                <section class="panel activity-panel" aria-labelledby="activity-title">
+                    <header class="panel-head activity-head">
+                        <div>
+                            <p class="panel-kicker">Sistem pendaftaran</p>
+                            <h2 class="panel-title panel-title-small" id="activity-title">Aktivitas terbaru</h2>
+                        </div>
+                        <span class="live-label"><span class="live-dot" aria-hidden="true"></span>Live</span>
+                    </header>
+                    <div class="table-wrap">
+                        <table class="db-table">
+                            <thead><tr><th>Anggota</th><th>Status</th></tr></thead>
+                            <tbody id="db-list">
+                                <tr><td colspan="2" class="db-empty">Memuat aktivitas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <footer class="site-footer">
+                    <span>EAC — Edukasi Astronomi Creator</span>
+                    <span>Divisi 01 / 2026</span>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <section class="success-view" id="success-view" aria-labelledby="success-title" hidden>
+        <div class="success-shell">
+            <header class="success-nav">
+                <button class="back-link" id="success-back" type="button"><span aria-hidden="true">←</span> back</button>
+                <span class="success-nav-meta">EAC / Divisi 01 / 2026</span>
+            </header>
+
+            <div class="success-hero">
+                <div class="success-seal" aria-hidden="true">
+                    <svg class="seal-ring" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="55"></circle>
+                    </svg>
+                    <svg class="seal-check" viewBox="0 0 64 64">
+                        <path class="check-path" d="M17 33.5l10 10 20-23"></path>
+                    </svg>
+                </div>
+                <p class="eyebrow success-eyebrow">Konfirmasi keanggotaan</p>
+                <h1 class="success-title" id="success-title">Pendaftaran <em>berhasil</em></h1>
+                <p class="success-lead">Terima kasih, <strong id="success-name">Anggota EAC</strong>. Kartu anggota digitalmu telah diterbitkan.</p>
+                <button class="scroll-cue" id="scroll-cue" type="button" aria-controls="card-section">
+                    <span class="scroll-cue-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+                    </span>
+                    <span>Lihat kartu</span>
+                </button>
+            </div>
+
+            <div class="success-content" id="card-section">
+                <div class="card-head">
+                    <div>
+                        <p class="eyebrow">Kartu anggota</p>
+                        <h2>EAC <span>/ Divisi 01</span></h2>
+                    </div>
+                    <div class="card-meta">
+                        <span>ID <b id="success-id">#---</b></span>
+                        <span id="success-date">----</span>
+                    </div>
+                </div>
+
+                <div class="card-frame">
+                    <canvas id="id-card" width="1200" height="675" aria-label="Kartu anggota EAC Divisi 01"></canvas>
+                </div>
+
+                <div class="result-actions">
+                    <button class="action-btn" id="btn-preview" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                        Preview kartu
+                    </button>
+                    <button class="action-btn action-btn-primary" id="btn-download" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                        Unduh kartu
+                    </button>
+                    <button class="action-btn" id="btn-join" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 5 18.5V20"/><circle cx="11" cy="7.5" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>
+                        Gabung grup
+                    </button>
+                </div>
+                <p class="result-note">Simpan kartu ini sebagai bukti keanggotaan digitalmu. Jangan bagikan data pribadi kepada pihak yang tidak bertanggung jawab.</p>
+            </div>
+
+            <footer class="site-footer success-footer">
+                <span>EAC — Edukasi Astronomi Creator</span>
+                <span>Divisi 01 / 2026</span>
+            </footer>
+        </div>
+    </section>
+
+    <div class="reg-modal" id="preview-modal" aria-hidden="true">
         <button class="modal-close" id="preview-close" type="button" aria-label="Tutup preview">×</button>
-        <img id="preview-img" alt="Preview kartu identitas">
+        <img id="preview-img" alt="Preview kartu anggota EAC">
     </div>
 
     <script>
         firebase.initializeApp({ databaseURL: "https://registrasi-1-default-rtdb.asia-southeast1.firebasedatabase.app/" });
         window.EAC_DB = firebase.database();
     </script>
-    <script src="registration-engine.js?v=18"></script>
+    <script src="registration-engine.js?v=19"></script>
 </body>
 </html>
