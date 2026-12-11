@@ -7,23 +7,22 @@
    - Semua cache lama dihapus saat versi baru aktif.
    ============================================================ */
 
-const CACHE_VERSION = 'portal-eac-v19';
+const CACHE_VERSION = 'portal-eac-v22';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const MEDIA_CACHE = CACHE_VERSION + '-media';
 
 const PRECACHE = [
     './',
     './index.html',
-    './style.css?v=19',
-    './loading-ui.css?v=19',
-    './script.js?v=19',
+    './style.css?v=22',
+    './loading-ui.css?v=22',
+    './script.js?v=22',
     './src/components/registration.html',
     './src/components/registration2.html',
-    './src/components/registration-ui.css?v=19',
-    './src/components/registration-engine.js?v=19',
+    './src/components/registration-ui.css?v=22',
+    './src/components/registration-engine.js?v=22',
     './assets/favicon-eac.jpg',
-    './assets/card-template.png',
-    './assets/avatar-empty.png'
+    './assets/card-blackhole.jpg'
 ];
 
 function cachePut(cacheName, request, response) {

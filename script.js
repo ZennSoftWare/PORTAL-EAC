@@ -807,7 +807,7 @@ function wireCaching() {
         window.addEventListener('load', () => {
             // Query versi memaksa pengecekan sw.js terbaru. Header /sw.js
             // juga no-cache, tetapi query ini membantu browser lama.
-            navigator.serviceWorker.register('sw.js?v=19', { scope: './', updateViaCache: 'none' })
+            navigator.serviceWorker.register('sw.js?v=22', { scope: './', updateViaCache: 'none' })
                 .then(registration => {
                     if (registration.update) registration.update().catch(() => {});
                     if (registration.waiting) {
