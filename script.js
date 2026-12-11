@@ -789,9 +789,41 @@ function wireCaching() {
     }
 
     if ('serviceWorker' in navigator) {
+        let refreshing = false;
+        let hadController = Boolean(navigator.serviceWorker.controller);
+
+        // Jika worker baru mengambil alih, muat ulang sekali supaya HTML,
+        // CSS, JS, dan gambar berasal dari versi deploy yang sama.
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController) {
+                hadController = true;
+                return;
+            }
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+        });
+
         window.addEventListener('load', () => {
-            // Versi query membuat browser selalu mengambil sw.js terbaru
-            navigator.serviceWorker.register('sw.js?v=18').catch(() => {});
+            // Query versi memaksa pengecekan sw.js terbaru. Header /sw.js
+            // juga no-cache, tetapi query ini membantu browser lama.
+            navigator.serviceWorker.register('sw.js?v=19', { scope: './', updateViaCache: 'none' })
+                .then(registration => {
+                    if (registration.update) registration.update().catch(() => {});
+                    if (registration.waiting) {
+                        registration.waiting.postMessage('SKIP_WAITING');
+                    }
+                    registration.addEventListener('updatefound', () => {
+                        const worker = registration.installing;
+                        if (!worker) return;
+                        worker.addEventListener('statechange', () => {
+                            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                                worker.postMessage('SKIP_WAITING');
+                            }
+                        });
+                    });
+                })
+                .catch(() => {});
         });
     }
 }
