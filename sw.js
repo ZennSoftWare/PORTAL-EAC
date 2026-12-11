@@ -7,7 +7,7 @@
    - Semua cache lama dihapus saat versi baru aktif.
    ============================================================ */
 
-const CACHE_VERSION = 'portal-eac-v24';
+const CACHE_VERSION = 'portal-eac-v25';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const MEDIA_CACHE = CACHE_VERSION + '-media';
 
