@@ -230,13 +230,20 @@
         if (submitLabel) submitLabel.textContent = 'Mengirim pendaftaran';
 
         try {
-            const profileData = profileFile ? await prepareProfile(profileFile) : '';
+            let profileData = '';
+            let storedProfile = '';
+            if (profileFile) {
+                const prepared = await prepareProfile(profileFile);
+                profileData = prepared.card;
+                storedProfile = prepared.stored;
+            }
             const data = {
                 nama: values.nama,
                 umur: values.umur,
                 status: values.status,
                 tiktok: values.tiktok,
                 alasan: values.alasan,
+                foto: storedProfile,
                 tanggal: new Date().toISOString().slice(0, 10),
                 id: String(Math.floor(Math.random() * 900) + 100)
             };
@@ -420,7 +427,22 @@
         ctx.fillStyle = '#0a0c0f';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         drawImageCover(ctx, image, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL('image/jpeg', .92);
+        const card = canvas.toDataURL('image/jpeg', .92);
+
+        // Versi ringkas untuk disimpan ke database dan ditampilkan di admin.
+        const stored = document.createElement('canvas');
+        stored.width = 360;
+        stored.height = 408;
+        const storedCtx = stored.getContext('2d');
+        if (!storedCtx) throw new Error('Foto tidak bisa diproses.');
+        storedCtx.fillStyle = '#0a0c0f';
+        storedCtx.fillRect(0, 0, stored.width, stored.height);
+        drawImageCover(storedCtx, image, 0, 0, stored.width, stored.height);
+
+        return {
+            card: card,
+            stored: stored.toDataURL('image/jpeg', .8)
+        };
     }
 
     function drawImageCover(ctx, image, x, y, w, h) {
