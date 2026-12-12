@@ -1691,8 +1691,10 @@ function normalizeLocalTrack(id, value, index) {
         id,
         source: "EAC",
         title: typeof source.title === "string" && source.title.trim() ? source.title.trim() : "Tanpa judul",
-        artist: typeof source.author === "string" && source.author.trim() ? source.author.trim() : "Tim Edukasi EAC",
-        album: "EAC Archive",
+        artist: typeof source.artist === "string" && source.artist.trim()
+            ? source.artist.trim()
+            : (typeof source.author === "string" && source.author.trim() ? source.author.trim() : "Unknown"),
+        album: typeof source.album === "string" && source.album.trim() ? source.album.trim() : "Tidak ditemukan",
         genre: "Arsip EAC",
         category: "EAC Archive",
         cover: typeof source.img === "string" ? source.img.trim() : "",

@@ -2,228 +2,632 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADMIN EAC CENTER</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        :root { --cyan: #00f2ff; --green: #39ff14; --red: #ff4444; --bg: #050508; --card: #0d0d12; }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-
-        body { background: var(--bg); color: white; font-family: 'Rajdhani', sans-serif; padding: 20px; }
-
-        /* --- LOGIN SYSTEM --- */
-        #loginOverlay {
-            position: fixed; top:0; left:0; width:100%; height:100%;
-            background: #050508; z-index: 10000; display: flex;
-            flex-direction: column; align-items: center; justify-content: center;
-            padding: 20px; transition: 0.5s;
-        }
-        .login-box {
-            background: var(--card); padding: 30px; border-radius: 15px;
-            border: 1px solid var(--cyan); text-align: center; width: 100%; max-width: 320px;
-            box-shadow: 0 0 20px rgba(0,242,255,0.2);
-        }
-
-        /* --- LAYOUT ADMIN --- */
-        .admin-logo { font-family: 'Orbitron'; text-align: center; margin-bottom: 25px; letter-spacing: 3px; font-size: 20px; }
-        .admin-logo span { color: var(--cyan); text-shadow: 0 0 15px var(--cyan); }
-
-        .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 25px; }
-        .tab-item { 
-            background: var(--card); border: 1px solid #1a1a1a; padding: 12px 5px; 
-            display: flex; flex-direction: column; align-items: center; 
-            border-radius: 8px; cursor: pointer; transition: 0.3s;
-        }
-        .tab-item svg { width: 20px; height: 20px; margin-bottom: 6px; stroke: #444; transition: 0.3s; }
-        .tab-item span { font-size: 7px; font-family: 'Orbitron'; color: #444; font-weight: bold; }
-        .tab-item.active { border-color: var(--cyan); background: rgba(0,242,255,0.05); }
-        .tab-item.active svg { stroke: var(--cyan); filter: drop-shadow(0 0 5px var(--cyan)); }
-        .tab-item.active span { color: var(--cyan); }
-
-        /* --- FORM STYLING --- */
-        .form-card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #1a1a1a; margin-bottom: 25px; }
-        .form-card h2 { font-family: 'Orbitron'; font-size: 12px; margin-bottom: 15px; color: var(--cyan); border-left: 3px solid var(--cyan); padding-left: 10px; }
-
-        input, textarea, select { 
-            width: 100%; background: #08080a; border: 1px solid #222; 
-            padding: 12px; color: white; margin-bottom: 12px; border-radius: 6px; 
-            outline: none; font-family: 'Rajdhani'; transition: 0.3s;
-        }
-        input:focus { border-color: var(--cyan); }
-
-        #btnSubmit { 
-            width: 100%; padding: 15px; background: var(--cyan); color: black; 
-            border: none; font-family: 'Orbitron'; font-weight: bold; border-radius: 6px;
-            cursor: pointer; transition: 0.3s;
-        }
-
-        /* --- LIST DATA --- */
-        .admin-item-row { 
-            display: flex; align-items: center; background: #0d0d12; padding: 12px; 
-            border-radius: 8px; margin-bottom: 10px; border: 1px solid #1a1a1a; 
-            animation: fadeIn 0.4s ease;
-        }
-        .admin-item-row img { width: 45px; height: 45px; border-radius: 4px; object-fit: cover; }
-        .item-info { flex-grow: 1; margin-left: 12px; }
-        .item-info strong { display: block; font-size: 14px; color: #eee; }
-        .item-info span { font-size: 9px; color: #555; font-family: 'Orbitron'; }
-
-        .del-btn { 
-            background: rgba(255, 68, 68, 0.1); color: var(--red); border: 1px solid var(--red); 
-            padding: 8px 12px; border-radius: 4px; cursor: pointer; font-family: 'Orbitron'; font-size: 8px;
-        }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
-</head>
-<body>
-
-    <div id="loginOverlay">
-        <div class="login-box">
-            <h2 style="font-family:'Orbitron'; color:var(--cyan); font-size:14px; margin-bottom:20px;">ADMIN ACCESS ONLY</h2>
-            <input type="password" id="passInput" placeholder="Password System..." style="text-align:center;">
-            <button onclick="checkPass()" id="btnSubmit">UNLOCK SYSTEM</button>
-            <p id="errMsg" style="color:red; font-size:10px; margin-top:10px; display:none;">ACCESS DENIED!</p>
-        </div>
-    </div>
-
-    <div id="adminMain" style="display:none;">
-        <h1 class="admin-logo">EAC <span>ADMIN CENTER</span></h1>
-
-        <div class="admin-tabs">
-            <div class="tab-item active" onclick="switchTab('cosmic_data', this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                <span>EDUKASI</span>
-            </div>
-            <div class="tab-item" onclick="switchTab('music_data', this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <span>MUSIC</span>
-            </div>
-            <div class="tab-item" onclick="switchTab('community_data', this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                <span>KOMUNITAS</span>
-            </div>
-            <div class="tab-item" onclick="switchTab('news_data', this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span>BERITA</span>
-            </div>
-        </div>
-
-        <div class="form-card">
-            <h2 id="formTitle">INPUT DATA EDUKASI</h2>
-            <input type="text" id="title" placeholder="Judul">
-            <textarea id="desc" rows="3" placeholder="Deskripsi..."></textarea>
-            <input type="text" id="img" placeholder="URL Gambar (Cloudinary/Link)">
-            <input type="text" id="link" placeholder="URL Link/Tujuan">
-            <select id="category">
-                <option value="Planet">PLANET</option>
-                <option value="Galaksi">GALAKSI</option>
-                <option value="Bintang">BINTANG</option>
-                <option value="Objek">OBJEK</option>
-                <option value="Misteri">MISTERI</option>
-                <option value="Teori">TEORI</option>
-            </select>
-            <button onclick="uploadData()" id="btnSubmit">PUBLISH TO DATABASE</button>
-        </div>
-
-        <div class="data-list">
-            <h3 id="listTitle" style="text-align:center; font-size:10px; color:#555; margin-bottom:15px; font-family:'Orbitron';">LIST DATA</h3>
-            <div id="adminTableContainer"></div>
-        </div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-        // PASSWORD OWNER
-        const ADMIN_PASSWORD = "ADMIN EAC 2026"; 
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyB3XFfAwJbh0WHd7U_2tEazVgEg2bzbKTQ",
-            authDomain: "databaseeac.firebaseapp.com",
-            databaseURL: "https://databaseeac-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "databaseeac",
-            storageBucket: "databaseeac.firebasestorage.app",
-            messagingSenderId: "275001784016",
-            appId: "1:275001784016:web:5d193acbb56c1ac280d0d5"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        let currentTab = 'cosmic_data';
-
-        window.checkPass = () => {
-            const input = document.getElementById('passInput').value;
-            if(input === ADMIN_PASSWORD) {
-                document.getElementById('loginOverlay').style.display = "none";
-                document.getElementById('adminMain').style.display = "block";
-                loadData();
-            } else {
-                document.getElementById('errMsg').style.display = "block";
-                setTimeout(() => document.getElementById('errMsg').style.display = "none", 2000);
-            }
-        };
-
-        window.switchTab = (tab, el) => {
-            currentTab = tab;
-            document.querySelectorAll('.tab-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
-
-            document.getElementById('desc').style.display = tab === 'music_data' ? 'none' : 'block';
-            document.getElementById('category').style.display = tab === 'cosmic_data' ? 'block' : 'none';
-            document.getElementById('formTitle').innerText = "INPUT " + tab.split('_')[0].toUpperCase();
-            loadData();
-        };
-
-        window.uploadData = () => {
-            const title = document.getElementById('title').value;
-            const desc = document.getElementById('desc').value;
-            const img = document.getElementById('img').value;
-            const link = document.getElementById('link').value;
-            const category = document.getElementById('category').value;
-
-            if(!title || !img || !link) return alert("Data wajib diisi!");
-
-            const dbRef = ref(db, currentTab);
-            const newDataRef = push(dbRef);
-            const payload = { title, img, link, timestamp: Date.now() };
-
-            if(currentTab !== 'music_data') payload.desc = desc;
-            if(currentTab === 'cosmic_data') payload.category = category;
-
-            set(newDataRef, payload).then(() => {
-                alert("Berhasil!");
-                document.querySelectorAll('input, textarea').forEach(i => i.value = '');
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050607">
+    <meta name="color-scheme" content="dark">
+    <title>Halaman Admin — EAC</title>
+    <meta name="description" content="Pusat kendali EAC: kelola informasi, musik, pendaftaran, dan pantau leaderboard Quizz.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/jpeg" href="../assets/favicon-eac.jpg">
+    <link rel="apple-touch-icon" href="../assets/favicon-eac.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css?v=4">
+    <script>
+        document.documentElement.classList.add('js');
+        window.__adminMotionFallback = window.setTimeout(function () {
+            document.querySelectorAll('[data-assemble]').forEach(function (element) {
+                element.classList.add('is-assembled');
             });
-        };
-
-        function loadData() {
-            const container = document.getElementById('adminTableContainer');
-            onValue(ref(db, currentTab), (snap) => {
-                container.innerHTML = '';
-                if(!snap.exists()) return container.innerHTML = "<p style='text-align:center; color:#333;'>Kosong.</p>";
-
-                snap.forEach((child) => {
-                    const item = child.val();
-                    const row = document.createElement('div');
-                    row.className = 'admin-item-row';
-                    row.innerHTML = `
-                        <img src="${item.img}" onerror="this.src='https://via.placeholder.com/50'">
-                        <div class="item-info">
-                            <strong>${item.title}</strong>
-                            <span>KEY: ${child.key.substring(0,6)}</span>
-                        </div>
-                        <button class="del-btn" onclick="deleteItem('${child.key}')">HAPUS</button>
-                    `;
-                    container.appendChild(row);
-                });
+            document.querySelectorAll('[data-reveal]').forEach(function (element) {
+                element.classList.add('is-revealed');
             });
-        }
-
-        window.deleteItem = (key) => {
-            if(confirm("Hapus data ini?")) remove(ref(db, `${currentTab}/${key}`));
-        };
+        }, 2800);
+        window.setTimeout(function () {
+            var gate = document.getElementById('gateLayer');
+            if (!gate || gate.hidden) return;
+            var stalled = Array.prototype.some.call(gate.querySelectorAll('[data-assemble]'), function (element) {
+                return parseFloat(window.getComputedStyle(element).opacity) < 0.08;
+            });
+            if (stalled) document.documentElement.classList.add('motion-stalled');
+        }, 4600);
     </script>
+</head>
+<body class="admin-page">
+    <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+    <div class="space-veil" aria-hidden="true">
+        <span class="space-glow space-glow--one"></span>
+        <span class="space-glow space-glow--two"></span>
+        <span class="space-glow space-glow--three"></span>
+        <span class="space-grain"></span>
+    </div>
+
+    <!-- ================= GATE ================= -->
+    <div class="gate-layer" id="gateLayer">
+        <header class="gate-header" data-assemble data-order="0">
+            <a class="brand-mini" href="../index.html" aria-label="Kembali ke Portal EAC">
+                <span class="brand-mini__mark"><img src="../assets/favicon-eac.jpg" alt="Logo EAC" width="40" height="40"></span>
+                <span class="brand-mini__copy">
+                    <strong>EAC</strong>
+                    <span>Admin Core</span>
+                </span>
+            </a>
+            <span class="secure-node"><i aria-hidden="true"></i> Secure node / Level 04</span>
+        </header>
+
+        <main class="gate-stage">
+            <section class="gate-card" aria-labelledby="gateTitle">
+                <div class="gate-astronaut" aria-hidden="true">
+                    <span class="astro-orbit astro-orbit--one"></span>
+                    <span class="astro-orbit astro-orbit--two"></span>
+                    <img id="gateAstronaut" src="../assets/admin-astronaut.png?v=3" alt="" width="463" height="608" draggable="false">
+                    <span class="astro-contact"></span>
+                </div>
+
+                <div class="gate-card__inner">
+                    <p class="eyebrow gate-eyebrow" data-assemble data-order="1"><span aria-hidden="true"></span>Restricted access · EAC</p>
+                    <h1 class="gate-title" id="gateTitle" data-assemble data-order="2">HALAMAN <em>ADMIN</em></h1>
+                    <p class="gate-description" data-assemble data-order="3">
+                        Area rahasia EAC. Masukkan kredensial operator untuk membuka pusat kendali arsip,
+                        musik, pendaftaran, dan sinyal leaderboard Quizz.
+                    </p>
+
+                    <form class="gate-form" id="loginForm" autocomplete="off" data-assemble data-order="4">
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="adminPassword">Password admin</label>
+                                <span class="field-badge">Encrypted</span>
+                            </div>
+                            <div class="password-control">
+                                <input id="adminPassword" name="password" type="password" placeholder="Masukkan password operator..." autocomplete="current-password" spellcheck="false" aria-describedby="loginError" required>
+                                <button class="eye-btn" id="togglePassword" type="button" aria-label="Tampilkan password" aria-pressed="false">
+                                    <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.2 9.5-6.2S21.5 12 21.5 12s-3.5 6.2-9.5 6.2S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                                    <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18"></path><path d="M10.6 5.6A10.8 10.8 0 0 1 12 5.4c6 0 9.5 6.6 9.5 6.6a17 17 0 0 1-3.2 3.8"></path><path d="M6.2 6.9A17 17 0 0 0 2.5 12S6 18.6 12 18.6a10.7 10.7 0 0 0 4.2-.9"></path><path d="M10.3 10.3a2.4 2.4 0 0 0 3.4 3.4"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button class="btn btn--primary gate-submit" id="loginBtn" type="submit">
+                            <span class="btn-label">Buka Panel</span>
+                            <span class="btn-spinner" aria-hidden="true"></span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+                        </button>
+
+                        <p class="form-error" id="loginError" role="alert" hidden></p>
+                    </form>
+
+                    <footer class="gate-card__foot" data-assemble data-order="5">
+                        <span>Session terenkripsi</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Password diverifikasi server</span>
+                    </footer>
+                </div>
+            </section>
+        </main>
+
+        <footer class="gate-footer" data-assemble data-order="6">
+            <span>EAC — Education Astronomy Creator</span>
+            <span>ADMIN CORE / <b>v2.6</b></span>
+        </footer>
+    </div>
+
+    <!-- ================= ADMIN SHELL ================= -->
+    <div class="admin-shell" id="adminShell" hidden>
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-brand" data-assemble data-order="0">
+                <span class="sidebar-brand__mark"><img src="../assets/favicon-eac.jpg" alt="Logo EAC" width="46" height="46"></span>
+                <span class="sidebar-brand__copy">
+                    <strong>EAC</strong>
+                    <span>Admin Core</span>
+                </span>
+            </div>
+
+            <div class="sidebar-rule" aria-hidden="true"></div>
+
+            <nav class="admin-nav" aria-label="Navigasi admin">
+                <button class="nav-item is-active" type="button" data-view="info" aria-current="page" data-assemble data-order="1">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"></path><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"></path></svg></span>
+                    <span class="nav-copy"><strong>Upload Informasi</strong><small>Arsip pengetahuan</small></span>
+                    <span class="nav-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="nav-item" type="button" data-view="music" data-assemble data-order="2">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></span>
+                    <span class="nav-copy"><strong>Upload Musik</strong><small>Frekuensi arsip</small></span>
+                    <span class="nav-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="nav-item" type="button" data-view="history" data-assemble data-order="3">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg></span>
+                    <span class="nav-copy"><strong>Riwayat Upload</strong><small>Edit &amp; hapus media</small></span>
+                    <span class="nav-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="nav-item" type="button" data-view="registrations" data-assemble data-order="4">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.7a3.3 3.3 0 0 0-3.3-3.3H6.3A3.3 3.3 0 0 0 3 18.3V20"></path><circle cx="9.5" cy="7.7" r="3.7"></circle><path d="M17 4.3a3.7 3.7 0 0 1 0 7M18.5 20v-1.7a3.7 3.7 0 0 0-1.7-3.1"></path></svg></span>
+                    <span class="nav-copy"><strong>Pemantauan Pendaftaran</strong><small>Divisi 01 &amp; 02</small></span>
+                    <span class="nav-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="nav-item" type="button" data-view="quiz" data-assemble data-order="5">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path><path d="M17 6h2.5A1.5 1.5 0 0 1 21 7.5v1a3 3 0 0 1-3 3h-1M7 6H4.5A1.5 1.5 0 0 0 3 7.5v1a3 3 0 0 0 3 3h1"></path></svg></span>
+                    <span class="nav-copy"><strong>Pemantauan Quizz</strong><small>Top 100 penjelajah</small></span>
+                    <span class="nav-arrow" aria-hidden="true">↗</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span class="sidebar-status"><i aria-hidden="true"></i> Firebase terhubung</span>
+                <a class="sidebar-portal" href="../index.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+                    Kembali ke Portal
+                </a>
+                <button class="sidebar-logout" id="logoutBtn" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17l5-5-5-5M20 12H9"></path><path d="M12 3H5.5A1.5 1.5 0 0 0 4 4.5v15A1.5 1.5 0 0 0 5.5 21H12"></path></svg>
+                    Keluar Sesi
+                </button>
+            </div>
+        </aside>
+
+        <div class="admin-workspace">
+            <header class="admin-topbar" data-assemble data-order="6">
+                <div class="topbar-title">
+                    <p class="topbar-kicker">EAC / Admin Core</p>
+                    <h1 id="viewTitle">Upload Informasi</h1>
+                </div>
+                <div class="topbar-meta">
+                    <span class="live-chip"><i aria-hidden="true"></i> Live session</span>
+                    <span class="topbar-rule" aria-hidden="true"></span>
+                    <time id="adminClock">--:-- WIB</time>
+                </div>
+            </header>
+
+            <main class="admin-main" id="adminMain">
+                <!-- ── INFO ── -->
+                <section class="view" data-view-panel="info" aria-labelledby="infoHeading">
+                    <header class="view-head" data-reveal>
+                        <div>
+                            <p class="eyebrow" data-reveal-item><span aria-hidden="true"></span>Media / Informasi</p>
+                            <h2 id="infoHeading" data-reveal-item>Tambahkan <em>pengetahuan.</em></h2>
+                            <p data-reveal-item>Publikasikan arsip baru ke Pusat Informasi EAC. Kategori bisa dibuat langsung tanpa memilih daftar lama.</p>
+                        </div>
+                        <div class="view-stat" data-reveal-item>
+                            <strong id="infoStatCount">--</strong>
+                            <span>entri informasi</span>
+                        </div>
+                    </header>
+
+                    <div class="form-layout">
+                        <form class="panel form-panel" id="infoForm" data-reveal novalidate>
+                            <div class="panel-head" data-reveal-item>
+                                <div>
+                                    <p class="panel-kicker">Formulir arsip</p>
+                                    <h3>Detail informasi</h3>
+                                </div>
+                                <span class="panel-index">01</span>
+                            </div>
+
+                            <div class="field" data-reveal-item>
+                                <label for="infoTitle">Judul</label>
+                                <input id="infoTitle" name="title" type="text" maxlength="140" placeholder="Contoh: Nebula Orion" required>
+                            </div>
+
+                            <div class="field-grid" data-reveal-item>
+                                <div class="field">
+                                    <label for="infoCategory">Kategori</label>
+                                    <input id="infoCategory" name="category" type="text" list="infoCategoryList" maxlength="48" placeholder="Ketik kategori baru...">
+                                    <datalist id="infoCategoryList"></datalist>
+                                    <small class="field-hint">Bebas ketik kategori baru. Tidak perlu memilih dulu.</small>
+                                </div>
+                                <div class="field">
+                                    <label for="infoAuthor">Penulis</label>
+                                    <input id="infoAuthor" name="author" type="text" maxlength="72" placeholder="Tim Edukasi EAC">
+                                </div>
+                            </div>
+
+                            <div data-media-mount data-kind="image" data-label="Upload gambar" data-name="infoImage" data-required="true" data-hint="URL gambar atau unggah file. Base64 dipakai otomatis sebagai cadangan." data-reveal-item></div>
+
+                            <div class="field" data-reveal-item>
+                                <label for="infoDesc">Deskripsi / penjelasan</label>
+                                <textarea id="infoDesc" name="desc" rows="6" maxlength="2400" placeholder="Tulis penjelasan yang jernih dan terpercaya..." required></textarea>
+                            </div>
+
+                            <div class="field" data-reveal-item>
+                                <label for="infoLink">Link data riset asli <em>(opsional)</em></label>
+                                <input id="infoLink" name="link" type="url" placeholder="https://sumber-riset.example" inputmode="url">
+                            </div>
+
+                            <div class="form-actions" data-reveal-item>
+                                <button class="btn btn--primary" id="infoSubmit" type="submit">
+                                    <span class="btn-label">Submit Informasi</span>
+                                    <span class="btn-spinner" aria-hidden="true"></span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+                                </button>
+                                <button class="btn btn--ghost" id="infoReset" type="button">Bersihkan</button>
+                            </div>
+                        </form>
+
+                        <aside class="panel preview-panel" data-reveal aria-label="Pratinjau informasi">
+                            <div class="panel-head" data-reveal-item>
+                                <div>
+                                    <p class="panel-kicker">Pratinjau kartu</p>
+                                    <h3>Tampilan arsip</h3>
+                                </div>
+                                <span class="panel-index">↗</span>
+                            </div>
+                            <div class="preview-card" data-reveal-item>
+                                <div class="preview-media" id="infoPreviewMedia">
+                                    <img id="infoPreviewImage" alt="" hidden>
+                                    <span class="preview-media__fallback" id="infoPreviewFallback">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM4 15l4.5-4 4 3.2 3.2-2.8L20 15"></path><circle cx="9" cy="9" r="1.2"></circle></svg>
+                                    </span>
+                                    <span class="preview-media__tag" id="infoPreviewCategory">Kategori</span>
+                                </div>
+                                <div class="preview-body">
+                                    <h4 id="infoPreviewTitle">Judul informasi baru</h4>
+                                    <p id="infoPreviewDesc">Deskripsi akan tampil di sini saat kamu mulai menulis.</p>
+                                    <div class="preview-meta">
+                                        <span id="infoPreviewAuthor">Tim Edukasi EAC</span>
+                                        <span id="infoPreviewLink">Riset opsional</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preview-note" data-reveal-item>
+                                <span class="preview-note__icon" aria-hidden="true">i</span>
+                                <p>Kartu ini tersimpan ke <b>cosmic_data</b> dan langsung muncul di Pusat Informasi.</p>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- ── MUSIC ── -->
+                <section class="view" data-view-panel="music" aria-labelledby="musicHeading" hidden>
+                    <header class="view-head" data-reveal>
+                        <div>
+                            <p class="eyebrow" data-reveal-item><span aria-hidden="true"></span>Media / Musik</p>
+                            <h2 id="musicHeading" data-reveal-item>Kirim <em>frekuensi.</em></h2>
+                            <p data-reveal-item>Tambahkan lagu ke katalog EAC Sound System. URL adalah jalur utama; unggahan file tetap didukung sebagai cadangan.</p>
+                        </div>
+                        <div class="view-stat" data-reveal-item>
+                            <strong id="musicStatCount">--</strong>
+                            <span>lagu arsip</span>
+                        </div>
+                    </header>
+
+                    <div class="form-layout">
+                        <form class="panel form-panel" id="musicForm" data-reveal novalidate>
+                            <div class="panel-head" data-reveal-item>
+                                <div>
+                                    <p class="panel-kicker">Formulir frekuensi</p>
+                                    <h3>Detail musik</h3>
+                                </div>
+                                <span class="panel-index">02</span>
+                            </div>
+
+                            <div class="field" data-reveal-item>
+                                <label for="musicTitle">Nama</label>
+                                <input id="musicTitle" name="title" type="text" maxlength="140" placeholder="Judul lagu" required>
+                            </div>
+
+                            <div class="field-grid" data-reveal-item>
+                                <div class="field">
+                                    <label for="musicArtist">Artist</label>
+                                    <input id="musicArtist" name="author" type="text" maxlength="80" placeholder="Unknown">
+                                    <small class="field-hint">Kosongkan untuk otomatis menjadi “Unknown”.</small>
+                                </div>
+                                <div class="field">
+                                    <label for="musicAlbum">Album</label>
+                                    <input id="musicAlbum" name="album" type="text" maxlength="100" placeholder="Tidak ditemukan">
+                                    <small class="field-hint">Kosongkan untuk otomatis menjadi “Tidak ditemukan”.</small>
+                                </div>
+                            </div>
+
+                            <div data-media-mount data-kind="image" data-label="Upload image / cover" data-name="musicCover" data-required="false" data-hint="Opsional. Gunakan URL cover atau unggah file gambar." data-reveal-item></div>
+
+                            <div data-media-mount data-kind="audio" data-label="Upload musik" data-name="musicAudio" data-required="true" data-hint="Gunakan URL audio atau unggah file. Base64 didukung sebagai alternatif." data-reveal-item></div>
+
+                            <div class="form-actions" data-reveal-item>
+                                <button class="btn btn--primary" id="musicSubmit" type="submit">
+                                    <span class="btn-label">Submit Musik</span>
+                                    <span class="btn-spinner" aria-hidden="true"></span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+                                </button>
+                                <button class="btn btn--ghost" id="musicReset" type="button">Bersihkan</button>
+                            </div>
+                        </form>
+
+                        <aside class="panel preview-panel preview-panel--music" data-reveal aria-label="Pratinjau musik">
+                            <div class="panel-head" data-reveal-item>
+                                <div>
+                                    <p class="panel-kicker">Pratinjau frekuensi</p>
+                                    <h3>Kartu lagu</h3>
+                                </div>
+                                <span class="panel-index">♫</span>
+                            </div>
+                            <div class="music-preview" data-reveal-item>
+                                <div class="music-preview__cover" id="musicPreviewCover">
+                                    <img id="musicPreviewImage" alt="" hidden>
+                                    <span id="musicPreviewFallback" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+                                    </span>
+                                </div>
+                                <div class="music-preview__body">
+                                    <p class="music-preview__kicker">EAC / Sound System</p>
+                                    <h4 id="musicPreviewTitle">Judul lagu baru</h4>
+                                    <p id="musicPreviewArtist">Unknown</p>
+                                    <p id="musicPreviewAlbum">Tidak ditemukan</p>
+                                </div>
+                                <div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            </div>
+                            <div class="preview-note" data-reveal-item>
+                                <span class="preview-note__icon" aria-hidden="true">i</span>
+                                <p>Data dikirim ke <b>music_data</b>. Artist dan album memiliki nilai default yang rapi.</p>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- ── HISTORY ── -->
+                <section class="view" data-view-panel="history" aria-labelledby="historyHeading" hidden>
+                    <header class="view-head" data-reveal>
+                        <div>
+                            <p class="eyebrow" data-reveal-item><span aria-hidden="true"></span>Arsip / Riwayat</p>
+                            <h2 id="historyHeading" data-reveal-item>Kendalikan <em>jejak.</em></h2>
+                            <p data-reveal-item>Edit ulang atau hapus informasi dan musik yang sudah pernah diunggah. Semua perubahan langsung tersinkron.</p>
+                        </div>
+                        <div class="view-stat" data-reveal-item>
+                            <strong id="historyStatCount">--</strong>
+                            <span>total media</span>
+                        </div>
+                    </header>
+
+                    <div class="history-toolbar" data-reveal>
+                        <div class="history-filters" data-reveal-item>
+                            <button class="filter-chip is-active" type="button" data-history-filter="all">Semua</button>
+                            <button class="filter-chip" type="button" data-history-filter="info">Informasi</button>
+                            <button class="filter-chip" type="button" data-history-filter="music">Musik</button>
+                        </div>
+                        <div class="toolbar-right" data-reveal-item>
+                            <label class="search-mini">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                                <input id="historySearch" type="search" placeholder="Cari riwayat..." aria-label="Cari riwayat upload">
+                            </label>
+                            <button class="btn btn--danger-soft" id="clearAllMedia" type="button">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l.8 13h8.4L17 7M10 11v5M14 11v5"></path></svg>
+                                Hapus semua media
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-groups">
+                        <section class="panel history-panel" data-reveal data-history-group="info">
+                            <div class="panel-head" data-reveal-item>
+                                <div>
+                                    <p class="panel-kicker">Cosmic archive</p>
+                                    <h3>Informasi <span id="historyInfoCount">0</span></h3>
+                                </div>
+                                <button class="mini-danger" id="clearInfo" type="button">Hapus semua informasi</button>
+                            </div>
+                            <div class="history-list" id="historyInfoList"></div>
+                            <div class="empty-state" id="historyInfoEmpty" hidden>
+                                <span class="empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4.5-4 4 3.2 3.2-2.8L20 15"></path><circle cx="9" cy="9" r="1.2"></circle></svg></span>
+                                <p>Belum ada informasi yang cocok.</p>
+                            </div>
+                        </section>
+
+                        <section class="panel history-panel" data-reveal data-history-group="music">
+                            <div class="panel-head" data-reveal-item>
+                                <div>
+                                    <p class="panel-kicker">Sound archive</p>
+                                    <h3>Musik <span id="historyMusicCount">0</span></h3>
+                                </div>
+                                <button class="mini-danger" id="clearMusic" type="button">Hapus semua musik</button>
+                            </div>
+                            <div class="history-list" id="historyMusicList"></div>
+                            <div class="empty-state" id="historyMusicEmpty" hidden>
+                                <span class="empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></span>
+                                <p>Belum ada musik yang cocok.</p>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ── REGISTRATIONS ── -->
+                <section class="view" data-view-panel="registrations" aria-labelledby="registrationHeading" hidden>
+                    <header class="view-head" data-reveal>
+                        <div>
+                            <p class="eyebrow" data-reveal-item><span aria-hidden="true"></span>Komunitas / Pendaftaran</p>
+                            <h2 id="registrationHeading" data-reveal-item>Pantau <em>anggota.</em></h2>
+                            <p data-reveal-item>Data lengkap dari Divisi 01 dan Divisi 02: nama, umur, status, alasan, dan foto profil bila tersedia.</p>
+                        </div>
+                        <div class="view-stat" data-reveal-item>
+                            <strong id="regStatCount">--</strong>
+                            <span>pendaftar terbaca</span>
+                        </div>
+                    </header>
+
+                    <div class="stat-row" data-reveal>
+                        <article class="mini-stat" data-reveal-item><span>Total pendaftar</span><strong id="regTotal">--</strong><small>Gabungan kedua divisi</small></article>
+                        <article class="mini-stat" data-reveal-item><span>Divisi 01</span><strong id="regDiv1">--</strong><small>Registrasi utama</small></article>
+                        <article class="mini-stat" data-reveal-item><span>Divisi 02</span><strong id="regDiv2">--</strong><small>Registrasi kolaborasi</small></article>
+                        <article class="mini-stat" data-reveal-item><span>Dengan foto</span><strong id="regPhotoCount">--</strong><small>Profil opsional</small></article>
+                    </div>
+
+                    <div class="panel monitor-panel" data-reveal>
+                        <div class="monitor-toolbar" data-reveal-item>
+                            <label class="search-mini">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                                <input id="regSearch" type="search" placeholder="Cari nama, status, atau alasan..." aria-label="Cari pendaftar">
+                            </label>
+                            <div class="filter-chips">
+                                <button class="filter-chip is-active" type="button" data-reg-filter="all">Semua</button>
+                                <button class="filter-chip" type="button" data-reg-filter="1">Divisi 01</button>
+                                <button class="filter-chip" type="button" data-reg-filter="2">Divisi 02</button>
+                            </div>
+                            <button class="btn btn--danger-soft" id="clearRegistrations" type="button">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l.8 13h8.4L17 7M10 11v5M14 11v5"></path></svg>
+                                Hapus semua pendaftaran
+                            </button>
+                        </div>
+                        <div class="registration-list" id="registrationList"></div>
+                        <div class="empty-state" id="registrationEmpty" hidden>
+                            <span class="empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.7a3.3 3.3 0 0 0-3.3-3.3H6.3A3.3 3.3 0 0 0 3 18.3V20"></path><circle cx="9.5" cy="7.7" r="3.7"></circle><path d="M17 4.3a3.7 3.7 0 0 1 0 7M18.5 20v-1.7a3.7 3.7 0 0 0-1.7-3.1"></path></svg></span>
+                            <p>Belum ada pendaftaran yang cocok.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ── QUIZ ── -->
+                <section class="view" data-view-panel="quiz" aria-labelledby="quizHeading" hidden>
+                    <header class="view-head" data-reveal>
+                        <div>
+                            <p class="eyebrow" data-reveal-item><span aria-hidden="true"></span>Leaderboard / Quizz</p>
+                            <h2 id="quizHeading" data-reveal-item>Baca <em>peringkat.</em></h2>
+                            <p data-reveal-item>Pantau hingga 100 penjelajah teratas dari leaderboard Firebase Quizz, lengkap dengan akurasi dan medan ujiannya.</p>
+                        </div>
+                        <div class="view-stat" data-reveal-item>
+                            <strong id="quizzStatCount">--</strong>
+                            <span>user terpantau</span>
+                        </div>
+                    </header>
+
+                    <div class="stat-row" data-reveal>
+                        <article class="mini-stat" data-reveal-item><span>Total leaderboard</span><strong id="quizTotal">--</strong><small>Maksimal 100 ditampilkan</small></article>
+                        <article class="mini-stat" data-reveal-item><span>Skor tertinggi</span><strong id="quizTopScore">--</strong><small>Akurasi global</small></article>
+                        <article class="mini-stat" data-reveal-item><span>Rata-rata akurasi</span><strong id="quizAverage">--</strong><small>Dari user terpantau</small></article>
+                        <article class="mini-stat" data-reveal-item><span>Peringkat #1</span><strong id="quizLeader">--</strong><small>Penjelajah teratas</small></article>
+                    </div>
+
+                    <div class="panel monitor-panel" data-reveal>
+                        <div class="monitor-toolbar" data-reveal-item>
+                            <label class="search-mini">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                                <input id="quizSearch" type="search" placeholder="Cari nama penjelajah..." aria-label="Cari user Quizz">
+                            </label>
+                            <span class="monitor-note">Diurutkan sesuai peringkat global Quizz · top 100</span>
+                        </div>
+                        <div class="quiz-table-wrap">
+                            <div class="quiz-table">
+                                <div class="quiz-row quiz-row--head" aria-hidden="true">
+                                    <span>Rank</span><span>Penjelajah</span><span>Akurasi</span><span>Benar</span><span>Medan</span><span>Durasi</span>
+                                </div>
+                                <div id="quizList"></div>
+                            </div>
+                        </div>
+                        <div class="empty-state" id="quizEmpty" hidden>
+                            <span class="empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path><path d="M17 6h2.5A1.5 1.5 0 0 1 21 7.5v1a3 3 0 0 1-3 3h-1M7 6H4.5A1.5 1.5 0 0 0 3 7.5v1a3 3 0 0 0 3 3h1"></path></svg></span>
+                            <p>Belum ada user Quizz yang cocok.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="admin-footer">
+                <span>EAC Admin Core · Firebase realtime archive</span>
+                <span id="adminFooterClock">--:--:--</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ================= WELCOME ================= -->
+    <div class="welcome-layer" id="welcomeLayer" aria-hidden="true">
+        <div class="welcome-content">
+            <p class="welcome-kicker">EAC / AUTHENTICATED</p>
+            <div class="welcome-word" aria-label="Welcome">
+                <span style="--i:0">W</span><span style="--i:1">E</span><span style="--i:2">L</span><span style="--i:3">C</span><span style="--i:4">O</span><span style="--i:5">M</span><span style="--i:6">E</span>
+            </div>
+            <p class="welcome-copy">Access granted. Selamat datang di pusat kendali EAC.</p>
+            <span class="welcome-line" aria-hidden="true"></span>
+        </div>
+    </div>
+
+    <!-- ================= EDIT MODAL ================= -->
+    <div class="modal-layer" id="editDialog" hidden aria-hidden="true">
+        <div class="modal-scrim" data-close-edit></div>
+        <section class="modal-panel modal-panel--wide" role="dialog" aria-modal="true" aria-labelledby="editDialogTitle">
+            <header class="modal-head">
+                <div>
+                    <p class="modal-kicker">Arsip / Sunting</p>
+                    <h2 id="editDialogTitle">Edit entri</h2>
+                </div>
+                <button class="modal-close" id="editClose" type="button" aria-label="Tutup dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                </button>
+            </header>
+
+            <form class="modal-form" id="editInfoForm" novalidate hidden>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="editInfoTitle">Judul</label>
+                        <input id="editInfoTitle" type="text" maxlength="140" required>
+                    </div>
+                    <div class="field">
+                        <label for="editInfoCategory">Kategori</label>
+                        <input id="editInfoCategory" type="text" maxlength="48" list="infoCategoryList">
+                    </div>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="editInfoAuthor">Penulis</label>
+                        <input id="editInfoAuthor" type="text" maxlength="72">
+                    </div>
+                    <div class="field">
+                        <label for="editInfoLink">Link data riset <em>(opsional)</em></label>
+                        <input id="editInfoLink" type="url" inputmode="url">
+                    </div>
+                </div>
+                <div data-media-mount data-kind="image" data-label="Gambar utama" data-name="editInfoImage" data-required="true" data-hint="Ganti URL atau unggah gambar baru."></div>
+                <div class="field">
+                    <label for="editInfoDesc">Deskripsi</label>
+                    <textarea id="editInfoDesc" rows="5" maxlength="2400" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn--ghost" type="button" data-close-edit>Batal</button>
+                    <button class="btn btn--primary" id="editInfoSubmit" type="submit"><span class="btn-label">Simpan Perubahan</span><span class="btn-spinner" aria-hidden="true"></span></button>
+                </div>
+            </form>
+
+            <form class="modal-form" id="editMusicForm" novalidate hidden>
+                <div class="field">
+                    <label for="editMusicTitle">Nama</label>
+                    <input id="editMusicTitle" type="text" maxlength="140" required>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="editMusicArtist">Artist</label>
+                        <input id="editMusicArtist" type="text" maxlength="80">
+                    </div>
+                    <div class="field">
+                        <label for="editMusicAlbum">Album</label>
+                        <input id="editMusicAlbum" type="text" maxlength="100">
+                    </div>
+                </div>
+                <div data-media-mount data-kind="image" data-label="Cover" data-name="editMusicCover" data-required="false" data-hint="Ganti URL atau unggah cover baru."></div>
+                <div data-media-mount data-kind="audio" data-label="Musik" data-name="editMusicAudio" data-required="true" data-hint="Ganti URL audio atau unggah file baru."></div>
+                <div class="modal-actions">
+                    <button class="btn btn--ghost" type="button" data-close-edit>Batal</button>
+                    <button class="btn btn--primary" id="editMusicSubmit" type="submit"><span class="btn-label">Simpan Perubahan</span><span class="btn-spinner" aria-hidden="true"></span></button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <!-- ================= CONFIRM ================= -->
+    <div class="modal-layer" id="confirmDialog" hidden aria-hidden="true">
+        <div class="modal-scrim" data-confirm-cancel></div>
+        <section class="modal-panel modal-panel--confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmCopy">
+            <span class="confirm-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"></path><path d="M10.3 3.8 2.5 18a1.8 1.8 0 0 0 1.6 2.7h15.8a1.8 1.8 0 0 0 1.6-2.7L13.7 3.8a1.9 1.9 0 0 0-3.4 0Z"></path></svg>
+            </span>
+            <h2 id="confirmTitle">Hapus data?</h2>
+            <p id="confirmCopy">Tindakan ini tidak bisa dibatalkan.</p>
+            <div class="modal-actions">
+                <button class="btn btn--ghost" id="confirmCancel" type="button">Batal</button>
+                <button class="btn btn--danger" id="confirmAccept" type="button">Hapus</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="../assets/space-particles.js"></script>
+    <script src="admin.js?v=4" defer></script>
 </body>
 </html>
