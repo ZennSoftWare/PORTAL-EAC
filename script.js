@@ -615,7 +615,7 @@ function loadNasaData() {
         }
     } catch (err) { /* abaikan cache rusak */ }
 
-    fetch('https://api.nasa.gov/planetary/apod?api_key=T6RNfJLddB6Rt9rNhJjTJMfm8mnTP96DKFkrgddB')
+    fetch('https://api.nasa.gov/planetary/apod?api_key=JMcJ1UGIgdFUs4qDWRaPEONheF5zazhnIdMhs4eH')
         .then(res => res.json())
         .then(data => {
             renderNasa(data);
@@ -807,7 +807,7 @@ function wireCaching() {
         window.addEventListener('load', () => {
             // Query versi memaksa pengecekan sw.js terbaru. Header /sw.js
             // juga no-cache, tetapi query ini membantu browser lama.
-            navigator.serviceWorker.register('sw.js?v=22', { scope: './', updateViaCache: 'none' })
+            navigator.serviceWorker.register('sw.js?v=28', { scope: './', updateViaCache: 'none' })
                 .then(registration => {
                     if (registration.update) registration.update().catch(() => {});
                     if (registration.waiting) {

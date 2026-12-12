@@ -2,221 +2,183 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - LOST IN SECTOR EAC</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400&display=swap');
-
-        :root {
-            --bg-dark: #000;
-            --accent-purple: #9b51e0;
-            --accent-cyan: #38bdf8;
-            --text-muted: #888;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; overflow: hidden; }
-
-        body {
-            background-color: var(--bg-dark);
-            color: white;
-            font-family: 'Inter', sans-serif;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center; align-items: center;
-            text-align: center; padding: 25px;
-        }
-
-        /* --- BINTANG BERGERAK (HYPERDRIVE) --- */
-        #stars {
-            position: fixed; top: 0; left: 0;
-            width: 100%; height: 100%; z-index: -2;
-            background: black;
-        }
-
-        /* --- BLACK HOLE DINAMIS DENGAN OBJEK --- */
-        .black-hole-v2 {
-            position: fixed; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 350px; height: 350px;
-            /* Warna radial dinamis, ungu ke biru */
-            background: radial-gradient(circle, #000 35%, var(--accent-purple) 60%, var(--accent-cyan) 85%, transparent 100%);
-            border-radius: 50%; z-index: -1;
-            filter: blur(40px); opacity: 0.3;
-            animation: pulse-hole-v2 6s infinite alternate;
-        }
-
-        @keyframes pulse-hole-v2 {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
-            50% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.6; }
-        }
-
-        /* --- GLITCH ANIMATION 404 (SISTEM LAMA DIHAPUS) --- */
-        .error-code {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(80px, 18vw, 110px);
-            font-weight: 700;
-            color: white;
-            position: relative;
-            letter-spacing: 5px;
-            /* Efek Neon Glow Ganda */
-            text-shadow: 0 0 10px var(--accent-purple), 0 0 20px var(--accent-cyan);
-            margin-bottom: 10px;
-            animation: glitch-v2 1.5s infinite;
-        }
-
-        /* Animasi Glitch Baru - Visual Rusak dan Warp */
-        @keyframes glitch-v2 {
-            0% { text-shadow: 0 0 10px var(--accent-purple), 0 0 20px var(--accent-cyan); }
-            5% { text-shadow: 3px 0 var(--accent-cyan), -3px 0 var(--accent-purple); transform: skew(-3deg); }
-            10% { text-shadow: -2px 0 var(--accent-cyan), 2px 0 var(--accent-purple); transform: skew(3deg); opacity: 0.7; }
-            15% { text-shadow: 0 0 10px var(--accent-purple); transform: skew(0deg); opacity: 1; }
-            80% { text-shadow: 0 0 10px var(--accent-purple), 0 0 20px var(--accent-cyan); }
-            85% { text-shadow: 4px 0 var(--accent-cyan), -4px 0 var(--accent-purple); opacity: 0.6; }
-            90% { text-shadow: -3px 0 var(--accent-cyan), 3px 0 var(--accent-purple); transform: scaleY(0.9); }
-            95% { text-shadow: 0 0 10px var(--accent-purple); opacity: 1; transform: scaleY(1); }
-            100% { text-shadow: 0 0 10px var(--accent-purple), 0 0 20px var(--accent-cyan); }
-        }
-
-        .msg-main {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 14px; color: var(--accent-cyan);
-            letter-spacing: 2px; margin-bottom: 25px;
-        }
-
-        .description {
-            color: var(--text-muted);
-            font-size: 13px; line-height: 1.6;
-            max-width: 330px; margin-bottom: 45px;
-        }
-
-        /* --- TOMBOL KEMBALI PORTAL (SISTEM LAMA TERJAGA) --- */
-        .btn-portal {
-            background: linear-gradient(45deg, var(--accent-purple), #6c5ce7);
-            color: white; border: none;
-            padding: 18px 45px; border-radius: 12px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 12px; text-decoration: none;
-            letter-spacing: 2px; font-weight: bold;
-            box-shadow: 0 10px 25px rgba(155, 81, 224, 0.3);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin-bottom: 50px;
-        }
-
-        .btn-portal:active { transform: scale(0.95); opacity: 0.9; }
-
-        /* --- TIMER AREA (SISTEM LAMA TERJAGA) --- */
-        .timer-container {
-            border-top: 1px solid #222;
-            padding-top: 25px; width: 220px;
-        }
-
-        .timer-text {
-            font-size: 10px; color: #555;
-            text-transform: uppercase; letter-spacing: 1px;
-        }
-
-        #countdown {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 22px; color: #f59e0b;
-            margin-top: 5px; display: block;
-        }
-
-        .status-tag {
-            position: absolute; bottom: 20px;
-            font-size: 8px; color: #333; font-family: 'Orbitron';
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#040506">
+    <title>404 — Lost in Unknown Sector · EAC</title>
+    <meta name="description" content="Halaman yang kamu cari tidak ditemukan di arsip EAC. Kembali ke portal dan temukan koordinat yang benar.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/jpeg" href="/assets/favicon-eac.jpg">
+    <link rel="apple-touch-icon" href="/assets/favicon-eac.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/404-space.css?v=3">
+    <script>
+        document.documentElement.classList.add('js');
+        window.__lostMotionFallback = window.setTimeout(function () {
+            document.querySelectorAll('[data-assemble]').forEach(function (el) {
+                el.classList.add('is-assembled');
+            });
+        }, 2600);
+        window.setTimeout(function () {
+            var assembled = document.querySelector('[data-assemble]');
+            if (!assembled) return;
+            if (parseFloat(window.getComputedStyle(assembled).opacity) < 0.08) {
+                document.documentElement.classList.add('motion-stalled');
+            }
+        }, 4400);
+    </script>
 </head>
-<body>
-
-    <canvas id="stars"></canvas>
-    
-    <div class="black-hole-v2"></div>
-
-    <h1 class="error-code">404</h1>
-    <p class="msg-main">LOST IN UNKNOWN SECTOR</p>
-    
-    <p class="description">
-        Database tidak ditemukan atau telah dihapus di galaksi kami, sepertinya Anda tersesat di <b>Black Hole</b>.
-    </p>
-
-    <a href="index.html" class="btn-portal">KEMBALI KE PORTAL</a>
-
-    <div class="timer-container">
-        <span class="timer-text">Counting down to return to the portal :</span>
-        <span id="countdown">08</span>
+<body class="lost-page">
+    <canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
+    <div class="space-atmosphere" aria-hidden="true">
+        <span class="nebula nebula--blue"></span>
+        <span class="nebula nebula--warm"></span>
+        <span class="nebula nebula--deep"></span>
+        <span class="space-grain"></span>
     </div>
 
-    <div class="status-tag">EAC EMERGENCY PROTOCOL</div>
+    <header class="lost-header">
+        <a class="lost-brand" href="/index.html" aria-label="EAC Portal" data-assemble data-order="0">
+            <span class="lost-brand__mark"><img src="/assets/favicon-eac.jpg" alt="Logo EAC" width="46" height="46"></span>
+            <span class="lost-brand__copy">
+                <strong>EAC</strong>
+                <span>Education Astronomy Creator</span>
+            </span>
+        </a>
+        <div class="lost-signal" role="status" data-assemble data-order="1">
+            <i aria-hidden="true"></i>
+            Signal lost
+            <span>// 404</span>
+        </div>
+    </header>
 
+    <main class="lost-main">
+        <section class="lost-copy" aria-labelledby="lostTitle">
+            <p class="eyebrow" data-assemble data-order="2">Error 404 · Lost in unknown sector</p>
+            <h1 class="lost-title" id="lostTitle" data-assemble data-order="3">Tersesat di <em>luar angkasa.</em></h1>
+            <p class="lost-description" data-assemble data-order="4">
+                Database tidak ditemukan atau telah dihapus dari galaksi kami. Sepertinya kamu melewati
+                <b>horizon peristiwa</b> dan kehilangan koordinat halaman. Tarik napas, nyalakan navigasi,
+                lalu kembali ke portal EAC.
+            </p>
+
+            <div class="lost-actions" data-assemble data-order="5">
+                <a class="lost-btn lost-btn--primary" href="/index.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+                    Kembali ke Portal
+                </a>
+                <button class="lost-btn lost-btn--ghost" id="retryButton" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.5M20 4v7h-7"></path></svg>
+                    Muat Ulang
+                </button>
+            </div>
+
+            <div class="countdown" role="status" aria-live="polite" data-assemble data-order="6">
+                <span class="countdown-ring" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <circle class="ring-bg" cx="24" cy="24" r="21"></circle>
+                        <circle class="ring-fg" id="countdownRing" cx="24" cy="24" r="21" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <strong id="countdownValue">08</strong>
+                </span>
+                <span class="countdown-copy">
+                    <b>Kembali otomatis</b>
+                    <small>dalam <span id="countdownText">8</span> detik</small>
+                </span>
+            </div>
+        </section>
+
+        <div class="lost-visual" data-assemble data-order="4" aria-hidden="true">
+            <span class="orbit-line orbit-line--a"></span>
+            <span class="orbit-line orbit-line--b"></span>
+            <span class="orbit-dot orbit-dot--a"></span>
+            <span class="orbit-dot orbit-dot--b"></span>
+            <img class="lost-illustration" src="/assets/404-space.svg" alt="" width="922" height="788" draggable="false">
+            <span class="visual-tag"><i></i>EAC / Deep Space Relay</span>
+        </div>
+    </main>
+
+    <footer class="lost-footer" data-assemble data-order="7">
+        <span>EAC Emergency Protocol</span>
+        <span>Sector 404 · Navigation standby</span>
+    </footer>
+
+    <script src="/assets/space-particles.js?v=3"></script>
     <script>
-        // --- LOGIC BINTANG BERGERAK (HYPERDRIVE) ---
-        const canvas = document.getElementById('stars');
-        const ctx = canvas.getContext('2d');
-        let width, height, stars = [];
+        (function () {
+            'use strict';
 
-        function setCanvasSize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            stars = [];
-            // Buat bintang baru sesuai ukuran layar
-            for (let i = 0; i < 200; i++) {
-                stars.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    z: Math.random() * width, // Kedalaman bintang
-                    o: Math.random() // Opacity
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var items = Array.prototype.slice.call(document.querySelectorAll('[data-assemble]'));
+            var originX = window.innerWidth / 2;
+            var originY = window.innerHeight * 0.4;
+
+            if (!reduced) {
+                items.forEach(function (el, index) {
+                    var rect = el.getBoundingClientRect();
+                    var x = originX - (rect.left + rect.width / 2);
+                    var y = originY - (rect.top + rect.height / 2);
+                    el.style.setProperty('--assemble-x', x.toFixed(1) + 'px');
+                    el.style.setProperty('--assemble-y', y.toFixed(1) + 'px');
+                    el.style.setProperty('--assemble-order', el.getAttribute('data-order') || index);
+                });
+
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(function () {
+                        items.forEach(function (el) { el.classList.add('is-assembled'); });
+                    });
+                });
+            } else {
+                items.forEach(function (el) { el.classList.add('is-assembled'); });
+            }
+
+            if (window.EACSpaceParticles) {
+                window.EACSpaceParticles.init(document.getElementById('spaceCanvas'), {
+                    palette: [[224, 231, 240], [151, 177, 205], [216, 187, 141]],
+                    density: 18500,
+                    maxCount: 88,
+                    minCount: 34,
+                    drift: 4.6
                 });
             }
-        }
-        setCanvasSize();
-        window.addEventListener('resize', setCanvasSize);
 
-        function drawStars() {
-            ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = 'white';
+            var total = 8;
+            var started = performance.now();
+            var ring = document.getElementById('countdownRing');
+            var value = document.getElementById('countdownValue');
+            var text = document.getElementById('countdownText');
+            var hasLeft = false;
 
-            stars.forEach(star => {
-                // Skala posisi berdasarkan kedalaman (Z)
-                let px = (star.x - width / 2) * (width / star.z) + width / 2;
-                let py = (star.y - height / 2) * (width / star.z) + height / 2;
-                let size = (1 - star.z / width) * 2; // Ukuran bintang membesar pas mendekat
-
-                if (px >= 0 && px <= width && py >= 0 && py <= height) {
-                    ctx.globalAlpha = star.o * (1 - star.z / width);
-                    ctx.beginPath();
-                    ctx.arc(px, py, size, 0, 2 * Math.PI);
-                    ctx.fill();
-                }
-
-                // Gerakkan bintang mendekat (Z berkurang)
-                star.z -= 4; // Kecepatan gerak
-
-                // Kalau bintang sudah lewat, reset ke belakang
-                if (star.z <= 0) {
-                    star.z = width;
-                    star.x = Math.random() * width;
-                    star.y = Math.random() * height;
-                }
-            });
-
-            requestAnimationFrame(drawStars);
-        }
-        drawStars();
-
-        // --- SISTEM HITUNG MUNDUR (SISTEM LAMA TERJAGA) ---
-        let time = 8;
-        const display = document.getElementById('countdown');
-
-        const startTimer = setInterval(() => {
-            time--;
-            display.innerText = time < 10 ? '0' + time : time;
-
-            if (time <= 0) {
-                clearInterval(startTimer);
-                window.location.href = "index.html"; 
+            function leave() {
+                if (hasLeft) return;
+                hasLeft = true;
+                window.location.href = '/index.html';
             }
-        }, 1000);
+
+            function pad(n) {
+                return n < 10 ? '0' + n : String(n);
+            }
+
+            function tick(now) {
+                var elapsed = Math.min(total, (now - started) / 1000);
+                var remaining = Math.max(0, total - elapsed);
+                var whole = Math.ceil(remaining);
+                value.textContent = pad(whole);
+                text.textContent = String(whole);
+                if (ring) ring.style.strokeDashoffset = String(elapsed / total);
+                if (remaining <= 0) {
+                    leave();
+                    return;
+                }
+                window.requestAnimationFrame(tick);
+            }
+
+            window.requestAnimationFrame(tick);
+
+            var retry = document.getElementById('retryButton');
+            if (retry) retry.addEventListener('click', function () { window.location.reload(); });
+        })();
     </script>
 </body>
 </html>

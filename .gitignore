@@ -23,3 +23,7 @@ yarn-error.log*
 .vercel/
 dist/
 build/
+# Local environment secrets
+.env
+.env.*
+!.env.example
